@@ -464,6 +464,20 @@ html[lang="ko"] .display-red-section {
   text-transform: uppercase;
 }
 
+.card-status-new {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.55rem;
+  border-radius: var(--radius-xs);
+  background: var(--blue-soft);
+  color: var(--blue-accent);
+  border: 1px solid var(--blue-border);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 /* Card Body */
 .card-body {
   padding: 1.4rem 1.5rem 1.5rem;
@@ -852,6 +866,28 @@ html[lang="en"] .detail-subtitle {
   margin: 0;
   font-size: 0.86rem;
   color: var(--ink-muted);
+}
+
+.poster-figure {
+  margin: 0 0 1.5rem;
+  background: var(--surface-white);
+  border: 1px solid var(--rule-hairline);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.poster-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.poster-caption {
+  padding: 0.7rem 1rem;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  background: var(--surface-subtle);
+  border-top: 1px solid var(--rule-hairline);
 }
 
 /* Foreigner Practical Check Matrix on Detail Page */

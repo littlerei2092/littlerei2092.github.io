@@ -12,9 +12,9 @@
       heroEyebrow: 'Korea Exhibition Guide · Edition 01 (Gwangju)',
       heroTitle: 'Korea Exhibition Guide',
       heroSub: 'Fact-checked exhibitions across Korea, prioritized by new openings, Korean craft & ink heritage, and major international showcases — with practical checks for international visitors.',
-      verifiedLabel: 'Fact-checked 14 Dec 2026',
+      verifiedLabel: (DATA.site && DATA.site.verifiedLabelEn) || 'Fact-checked 14 Dec 2026',
       priorityLegend: 'Priority: ① Newly Opening · ② Korean Heritage & Special · ③ Featured',
-      heroCountTag: 'Gwangju Edition · 6 Exhibitions',
+      heroCountTag: 'Gwangju Edition · ' + DATA.exhibitions.length + ' Exhibitions',
       filterLabel: 'Venue',
       filterAll: 'All',
       filterAcc: 'ACC (Asian Culture Center)',
@@ -27,6 +27,9 @@
       statusNew: 'Just Opened',
       statusOnView: 'On View',
       officialEnLabel: 'Official EN Title',
+      officialEnUrlLabel: 'Official EN Page',
+      officialEnEmpty: 'Empty (Not confirmed — lang=eng page has no content)',
+      officialEnEmptyShort: 'Empty (Not confirmed)',
       unconfirmed: 'Not confirmed',
       labelPeriod: 'Dates',
       labelVenue: 'Venue',
@@ -37,14 +40,19 @@
       labelForeignCard: 'Foreign Card / On-site',
       labelPhoneAuth: 'KR Phone Auth',
       labelTransit: 'Nearest Transit',
-      labelOfficialUrl: 'Official Page',
+      labelContact: 'Inquiry',
+      labelArtists: 'Artists & Works',
+      labelOrganizer: 'Organizer',
+      labelOfficialUrl: 'Official Page (KR)',
       labelPoster: 'Poster / Image Source',
-      posterPendingTag: 'Poster Image · Pending (v1)',
-      posterPendingNote: 'Poster image intentionally omitted in Edition 1 pending verified image source credit.',
-      cardBadgeCardPrefix: 'Card/On-site: ',
+      posterSourcePrefix: 'Source: ',
+      posterPendingTag: 'Official Poster Image · Pending',
+      posterPendingNote: 'Only institution-distributed exhibition posters/promotional images are published (museum collection artwork images are never reused). Source credit will be captioned once an official poster image is added.',
+      cardBadgeCardPrefix: 'Payment: ',
       cardBadgeAuthPrefix: 'KR Phone Auth: ',
       btnDetail: 'View Details',
       btnOfficial: 'Official Page ↗',
+      btnOfficialEn: 'Official EN Page ↗',
       btnOfficialPending: 'Official: Not confirmed',
       btnMap: 'Google Map ↗',
       relatedCardLabel: 'Related Exhibitions',
@@ -70,9 +78,9 @@
       heroEyebrow: '한국 전시 가이드 · 1차본 (광주)',
       heroTitle: '한국 전시 가이드',
       heroSub: '새롭게 시작하는 전시, 한국적인 전통공예·수묵·특별전, 주목할 기획전 순으로 정리한 팩트체크 전시 안내입니다. 외국인 방문객을 위한 실전 체크 항목을 함께 제공합니다.',
-      verifiedLabel: '2026.12.14 팩트체크 기준',
+      verifiedLabel: (DATA.site && DATA.site.verifiedLabelKo) || '2026.12.14 팩트체크 기준',
       priorityLegend: '우선순위: ① 신규 개막 · ② 한국적·특별 전시 · ③ 주요 기획전',
-      heroCountTag: '광주 1차본 · 총 6건',
+      heroCountTag: '광주 1차본 · 총 ' + DATA.exhibitions.length + '건',
       filterLabel: '관람 기관',
       filterAll: '전체',
       filterAcc: '국립아시아문화전당 (ACC)',
@@ -85,6 +93,9 @@
       statusNew: '신규 개막',
       statusOnView: '전시 중',
       officialEnLabel: '공식 영문명',
+      officialEnUrlLabel: '공식 영문 링크',
+      officialEnEmpty: '내용 없음 (Not confirmed — lang=eng 페이지 비어 있음)',
+      officialEnEmptyShort: '내용 없음 (Not confirmed)',
       unconfirmed: '확인 안 됨',
       labelPeriod: '전시기간',
       labelVenue: '전시장소',
@@ -95,14 +106,19 @@
       labelForeignCard: '해외카드·현장결제',
       labelPhoneAuth: '한국 휴대폰 인증',
       labelTransit: '가까운 역·버스',
-      labelOfficialUrl: '공식 링크',
+      labelContact: '문의',
+      labelArtists: '출품작가·구성',
+      labelOrganizer: '주최',
+      labelOfficialUrl: '공식 링크 (한국어)',
       labelPoster: '포스터·이미지 출처',
-      posterPendingTag: '포스터 이미지 · 1차본 미삽입',
-      posterPendingNote: '1차본에서는 구조·문구·디자인 완성에 집중하여 포스터 이미지를 넣지 않았으며, 출처 확인 후 반영 예정입니다.',
+      posterSourcePrefix: '출처: ',
+      posterPendingTag: '공식 포스터 이미지 · 확인 대기',
+      posterPendingNote: '기관이 배포한 전시 포스터·홍보 이미지만 사용하며 소장품 이미지는 복제·사용하지 않습니다. 공식 포스터가 확보되면 출처 캡션과 함께 반영합니다.',
       cardBadgeCardPrefix: '결제: ',
       cardBadgeAuthPrefix: '휴대폰 인증: ',
       btnDetail: '상세 보기',
       btnOfficial: '공식 안내 ↗',
+      btnOfficialEn: '공식 영문 안내 ↗',
       btnOfficialPending: '공식 링크: 확인 안 됨',
       btnMap: '지도 ↗',
       relatedCardLabel: '연관 전시',
@@ -130,7 +146,7 @@
         return saved;
       }
     } catch (e) {
-      // Ignore storage access restrictions
+      // Ignore storage restrictions
     }
     return (DATA.site && DATA.site.defaultLang) || 'en';
   }
@@ -139,7 +155,7 @@
     try {
       window.localStorage.setItem(STORAGE_KEY, lang);
     } catch (e) {
-      // Ignore storage access restrictions
+      // Ignore storage restrictions
     }
   }
 
@@ -173,6 +189,18 @@
     return escapeHtml(val);
   }
 
+  function renderOfficialEnUrlValue(item, lang) {
+    var t = UI[lang];
+    if (item.officialUrlEn && item.officialUrlEnStatus === 'confirmed') {
+      return '<a class="footer-link" href="' + escapeHtml(item.officialUrlEn) + '" target="_blank" rel="noopener noreferrer">' +
+        escapeHtml(t.btnOfficialEn) + '</a>';
+    }
+    if (item.officialUrlEnStatus === 'empty') {
+      return '<span class="val-unconfirmed">' + escapeHtml(t.officialEnEmpty) + '</span>';
+    }
+    return '<span class="val-unconfirmed">' + escapeHtml(t.unconfirmed) + '</span>';
+  }
+
   function displayTitle(item, lang) {
     if (lang === 'ko') {
       return { text: item.titleKo, isEnConfirmed: false };
@@ -183,11 +211,15 @@
     return { text: item.titleKo, isEnConfirmed: false };
   }
 
-  function statusLabel(item, lang) {
+  function statusTagHtml(item, lang) {
     var t = UI[lang];
-    if (item.status === 'upcoming') return t.statusUpcoming;
-    if (item.status === 'new') return t.statusNew;
-    return t.statusOnView;
+    if (item.status === 'upcoming') {
+      return '<span class="card-status-upcoming">' + escapeHtml(t.statusUpcoming) + '</span>';
+    }
+    if (item.status === 'new') {
+      return '<span class="card-status-new">' + escapeHtml(t.statusNew) + '</span>';
+    }
+    return '';
   }
 
   var state = {
@@ -267,15 +299,13 @@
       var phoneAuth = lang === 'ko' ? item.phoneAuthKo : item.phoneAuthEn;
       var summary = lang === 'ko' ? item.summaryKo : item.summaryEn;
 
-      var statusTag = item.status === 'upcoming'
-        ? '<span class="card-status-upcoming">' + escapeHtml(statusLabel(item, lang)) + '</span>'
-        : '';
-
+      var statusTag = statusTagHtml(item, lang);
       var officialEnPill = (!item.officialTitleEn && lang === 'en')
         ? ' <span class="unconfirmed-inline">' + escapeHtml(t.officialEnLabel + ': ' + t.unconfirmed) + '</span>'
         : '';
 
       var cardBadgeClass = item.foreignCardStatus === 'na_free' ? 'badge-ok' : 'badge-unconfirmed';
+      var authBadgeClass = item.phoneAuthStatus === 'not_required' ? 'badge-ok' : 'badge-unconfirmed';
 
       var officialBtnHtml = item.officialUrl
         ? '<a class="btn btn-official" href="' + escapeHtml(item.officialUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(t.btnOfficial) + '</a>'
@@ -292,6 +322,12 @@
       var hoursClosedDisplay = (hours || closed)
         ? escapeHtml([hours, closed].filter(Boolean).join(' · '))
         : '<span class="val-unconfirmed">' + escapeHtml(t.unconfirmed) + '</span>';
+
+      var officialEnDisplay = item.officialTitleEn
+        ? escapeHtml(item.officialTitleEn)
+        : (item.officialUrlEnStatus === 'empty'
+            ? '<span class="val-unconfirmed">' + escapeHtml(t.officialEnEmptyShort) + '</span>'
+            : '<span class="val-unconfirmed">' + escapeHtml(t.unconfirmed) + '</span>');
 
       return (
         '<article class="ex-card" id="card-' + escapeHtml(item.slug) + '">' +
@@ -312,14 +348,14 @@
             '<div class="check-badges">' +
               '<span class="badge ' + (item.isFree ? 'badge-free' : 'badge-paid') + '">' + escapeHtml(feeBadge) + '</span>' +
               '<span class="badge ' + cardBadgeClass + '">' + escapeHtml(t.cardBadgeCardPrefix + foreignCard) + '</span>' +
-              '<span class="badge badge-unconfirmed">' + escapeHtml(t.cardBadgeAuthPrefix + phoneAuth) + '</span>' +
+              '<span class="badge ' + authBadgeClass + '">' + escapeHtml(t.cardBadgeAuthPrefix + phoneAuth) + '</span>' +
             '</div>' +
             '<dl class="meta-list">' +
               '<div class="meta-row"><dt>' + escapeHtml(t.labelPeriod) + '</dt><dd>' + escapeHtml(period) + '</dd></div>' +
               '<div class="meta-row"><dt>' + escapeHtml(t.labelVenue) + '</dt><dd>' + escapeHtml(venue) + '</dd></div>' +
               '<div class="meta-row"><dt>' + escapeHtml(t.labelHours) + '</dt><dd>' + hoursClosedDisplay + '</dd></div>' +
               '<div class="meta-row"><dt>' + escapeHtml(t.labelFee) + '</dt><dd>' + escapeHtml(fee) + '</dd></div>' +
-              '<div class="meta-row"><dt>' + escapeHtml(t.officialEnLabel) + '</dt><dd>' + valOrUnconfirmed(item.officialTitleEn, lang) + '</dd></div>' +
+              '<div class="meta-row"><dt>' + escapeHtml(t.officialEnLabel) + '</dt><dd>' + officialEnDisplay + '</dd></div>' +
             '</dl>' +
             '<p class="card-summary">' + escapeHtml(summary) + '</p>' +
             '<div class="card-actions">' +
@@ -358,12 +394,28 @@
     var foreignCard = lang === 'ko' ? item.foreignCardKo : item.foreignCardEn;
     var phoneAuth = lang === 'ko' ? item.phoneAuthKo : item.phoneAuthEn;
     var transit = lang === 'ko' ? item.transitKo : item.transitEn;
+    var artists = lang === 'ko' ? item.artistsKo : item.artistsEn;
+    var organizer = lang === 'ko' ? item.organizerKo : item.organizerEn;
     var summary = lang === 'ko' ? item.summaryKo : item.summaryEn;
     var tip = lang === 'ko' ? item.tipKo : item.tipEn;
 
     var officialBtnHtml = item.officialUrl
       ? '<a class="btn btn-official" href="' + escapeHtml(item.officialUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(t.btnOfficial) + '</a>'
       : '<span class="btn btn-official is-disabled" aria-disabled="true">' + escapeHtml(t.btnOfficialPending) + '</span>';
+
+    var officialEnBtnHtml = (item.officialUrlEn && item.officialUrlEnStatus === 'confirmed')
+      ? '<a class="btn btn-outline" href="' + escapeHtml(item.officialUrlEn) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(t.btnOfficialEn) + '</a>'
+      : '';
+
+    var posterHtml = item.posterImageUrl
+      ? '<figure class="poster-figure">' +
+          '<img src="' + escapeHtml(item.posterImageUrl) + '" alt="' + escapeHtml(titleInfo.text) + '" loading="lazy" />' +
+          '<figcaption class="poster-caption">' + escapeHtml(t.posterSourcePrefix + (item.posterSource || t.unconfirmed)) + '</figcaption>' +
+        '</figure>'
+      : '<div class="poster-placeholder">' +
+          '<span class="poster-placeholder-tag">' + escapeHtml(t.posterPendingTag) + '</span>' +
+          '<p class="poster-placeholder-note">' + escapeHtml(t.posterPendingNote) + '</p>' +
+        '</div>';
 
     var relatedCardsHtml = (item.relatedSlugs || []).map(function (rSlug) {
       var rel = findBySlug(rSlug);
@@ -385,6 +437,18 @@
     }).join('');
 
     var cardUnconfirmed = item.foreignCardStatus !== 'na_free';
+    var authUnconfirmed = item.phoneAuthStatus !== 'not_required';
+
+    var optionalRows = '';
+    if (artists) {
+      optionalRows += '<div class="meta-row"><dt>' + escapeHtml(t.labelArtists) + '</dt><dd>' + escapeHtml(artists) + '</dd></div>';
+    }
+    if (organizer) {
+      optionalRows += '<div class="meta-row"><dt>' + escapeHtml(t.labelOrganizer) + '</dt><dd>' + escapeHtml(organizer) + '</dd></div>';
+    }
+    if (item.contact) {
+      optionalRows += '<div class="meta-row"><dt>' + escapeHtml(t.labelContact) + '</dt><dd><a class="footer-link" href="tel:' + escapeHtml(item.contact) + '">' + escapeHtml(item.contact) + '</a></dd></div>';
+    }
 
     root.innerHTML =
       '<div class="container">' +
@@ -407,17 +471,14 @@
             (!item.officialTitleEn ? ' <span class="unconfirmed-inline">' + escapeHtml(t.officialEnLabel + ': ' + t.unconfirmed) + '</span>' : '') +
           '</p>' +
           '<div class="check-badges">' +
-            (item.status === 'upcoming' ? '<span class="card-status-upcoming">' + escapeHtml(statusLabel(item, lang)) + '</span>' : '') +
+            statusTagHtml(item, lang) +
             '<span class="badge ' + (item.isFree ? 'badge-free' : 'badge-paid') + '">' + escapeHtml(feeBadge) + '</span>' +
           '</div>' +
         '</section>' +
 
         '<div class="detail-grid">' +
           '<div>' +
-            '<div class="poster-placeholder">' +
-              '<span class="poster-placeholder-tag">' + escapeHtml(t.posterPendingTag) + '</span>' +
-              '<p class="poster-placeholder-note">' + escapeHtml(t.posterPendingNote) + '</p>' +
-            '</div>' +
+            posterHtml +
 
             '<div class="panel-box">' +
               '<h2 class="panel-heading">' + escapeHtml(t.detailPracticalHeading) + '</h2>' +
@@ -430,9 +491,9 @@
                   '<span class="check-cell-label">' + escapeHtml(t.labelForeignCard) + '</span>' +
                   '<span class="check-cell-value ' + (cardUnconfirmed ? 'is-unconfirmed' : 'is-blue') + '">' + escapeHtml(foreignCard) + '</span>' +
                 '</div>' +
-                '<div class="check-cell is-unconfirmed">' +
+                '<div class="check-cell ' + (authUnconfirmed ? 'is-unconfirmed' : '') + '">' +
                   '<span class="check-cell-label">' + escapeHtml(t.labelPhoneAuth) + '</span>' +
-                  '<span class="check-cell-value is-unconfirmed">' + escapeHtml(phoneAuth) + '</span>' +
+                  '<span class="check-cell-value ' + (authUnconfirmed ? 'is-unconfirmed' : 'is-blue') + '">' + escapeHtml(phoneAuth) + '</span>' +
                 '</div>' +
               '</div>' +
               '<h2 class="panel-heading">' + escapeHtml(t.detailOverviewHeading) + '</h2>' +
@@ -455,16 +516,19 @@
                 '<div class="meta-row"><dt>' + escapeHtml(t.labelHours) + '</dt><dd>' + valOrUnconfirmed(hours, lang) + '</dd></div>' +
                 '<div class="meta-row"><dt>' + escapeHtml(t.labelClosed) + '</dt><dd>' + valOrUnconfirmed(closed, lang) + '</dd></div>' +
                 '<div class="meta-row"><dt>' + escapeHtml(t.labelFee) + '</dt><dd>' + escapeHtml(fee) + '</dd></div>' +
+                optionalRows +
                 '<div class="meta-row"><dt>' + escapeHtml(t.labelTransit) + '</dt><dd>' + valOrUnconfirmed(transit, lang) + '</dd></div>' +
                 '<div class="meta-row"><dt>' + escapeHtml(t.labelOfficialUrl) + '</dt><dd>' +
                   (item.officialUrl
                     ? '<a class="footer-link" href="' + escapeHtml(item.officialUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(t.btnOfficial) + '</a>'
                     : '<span class="val-unconfirmed">' + escapeHtml(t.unconfirmed) + '</span>') +
                 '</dd></div>' +
+                '<div class="meta-row"><dt>' + escapeHtml(t.officialEnUrlLabel) + '</dt><dd>' + renderOfficialEnUrlValue(item, lang) + '</dd></div>' +
                 '<div class="meta-row"><dt>' + escapeHtml(t.labelPoster) + '</dt><dd>' + valOrUnconfirmed(item.posterSource, lang) + '</dd></div>' +
               '</dl>' +
               '<div class="detail-actions">' +
                 officialBtnHtml +
+                officialEnBtnHtml +
                 '<a class="btn btn-outline" href="' + escapeHtml(mapUrl(item.mapQuery)) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(t.btnMap) + '</a>' +
                 '<a class="btn btn-outline" href="' + rootPrefix + 'index.html">' + escapeHtml(t.backToList) + '</a>' +
               '</div>' +

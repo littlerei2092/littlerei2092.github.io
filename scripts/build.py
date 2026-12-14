@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Static site generator for Korea Exhibition Guide (Edition 1).
+"""Static site generator for Korea Exhibition Guide.
 
 Reads data/exhibitions.json and outputs:
 - assets/data.js (browser-ready JSON bundle)
-- index.html (main listing page)
-- exhibitions/<slug>/index.html (individual SEO-ready detail pages)
+- assets/og/home.png and assets/og/<slug>.png (1200x630 typographic OG cards)
+- index.html (main listing page with OG/Twitter meta tags)
+- exhibitions/<slug>/index.html (individual SEO & OG-ready detail pages)
 """
 
 from __future__ import annotations
@@ -12,9 +13,12 @@ from __future__ import annotations
 import html
 import json
 from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_PATH = ROOT / "data" / "exhibitions.json"
+OG_DIR = ROOT / "assets" / "og"
+
 FONTS_LINK = (
     "https://fonts.googleapis.com/css2?"
     "family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,600;1,6..96,500;1,6..96,600;1,6..96,700&"
@@ -27,6 +31,157 @@ FAVICON = (
     "%3Crect width='32' height='32' fill='%23FBFAF6'/%3E"
     "%3Ccircle cx='16' cy='16' r='8' fill='%23DC2F30'/%3E%3C/svg%3E"
 )
+
+# System fonts for clean typographic 1200x630 OG PNG cards (no third-party artwork reused)
+FONT_EN_ITALIC = "/usr/share/fonts/truetype/freefont/FreeSerifBoldItalic.ttf"
+FONT_CJK_BOLD = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
+FONT_SANS_BOLD = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
+FONT_SANS_REG = "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"
+
+
+def load_font(path: str, size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    try:
+        return ImageFont.truetype(path, size)
+    except OSError:
+        return ImageFont.load_default()
+
+
+def wrap_text(draw: ImageDraw.ImageDraw, text: str, font, max_width: int, max_lines: int = 2) -> list[str]:
+    words = text.split(" ")
+    lines: list[str] = []
+    current = ""
+    for word in words:
+        trial = (current + " " + word).strip()
+        bbox = draw.textbbox((0, 0), trial, font=font)
+        if bbox[2] - bbox[0] <= max_width or not current:
+            current = trial
+        else:
+            lines.append(current)
+            current = word
+            if len(lines) == max_lines - 1:
+                break
+    if current:
+        lines.append(current)
+    # Handle CJK strings without spaces gracefully
+    if len(lines) == 1:
+        bbox = draw.textbbox((0, 0), lines[0], font=font)
+        if bbox[2] - bbox[0] > max_width:
+            chars = list(lines[0])
+            lines = []
+            buf = ""
+            for ch in chars:
+                trial = buf + ch
+                if draw.textbbox((0, 0), trial, font=font)[2] <= max_width or not buf:
+                    buf = trial
+                else:
+                    lines.append(buf)
+                    buf = ch
+                    if len(lines) == max_lines - 1:
+                        break
+            if buf:
+                lines.append(buf)
+    return lines[:max_lines]
+
+
+def generate_og_image(
+    out_path: Path,
+    kicker: str,
+    title: str,
+    subtitle: str,
+    meta_line: str,
+    badge_text: str,
+    use_italic_serif: bool,
+    verified_label: str,
+) -> None:
+    w, h = 1200, 630
+    img = Image.new("RGB", (w, h), "#FBFAF6")
+    draw = ImageDraw.Draw(img)
+
+    # Outer architectural frame & top cobalt bar
+    draw.rectangle([0, 0, w, 10], fill="#1A66FF")
+    draw.rectangle([52, 48, w - 52, h - 48], outline="#D8D4CA", width=2)
+
+    # Subtle brand mark
+    draw.ellipse([86, 84, 104, 102], fill="#DC2F30")
+    font_brand = load_font(FONT_SANS_BOLD, 22)
+    draw.text((118, 80), "KOREA EXHIBITION GUIDE", fill="#141414", font=font_brand)
+
+    # Verified date top-right
+    font_meta_sm = load_font(FONT_SANS_REG, 20)
+    v_bbox = draw.textbbox((0, 0), verified_label, font=font_meta_sm)
+    draw.text((w - 86 - (v_bbox[2] - v_bbox[0]), 82), verified_label, fill="#6B675F", font=font_meta_sm)
+
+    # Blue kicker eyebrow
+    draw.rectangle([86, 168, 128, 173], fill="#1A66FF")
+    font_kicker = load_font(FONT_SANS_BOLD, 21)
+    draw.text((142, 158), kicker.upper(), fill="#1A66FF", font=font_kicker)
+
+    # Main Red Title
+    title_font = load_font(FONT_EN_ITALIC if use_italic_serif else FONT_CJK_BOLD, 68 if use_italic_serif else 58)
+    title_lines = wrap_text(draw, title, title_font, w - 172, max_lines=2)
+    y_cursor = 212
+    for line in title_lines:
+        draw.text((86, y_cursor), line, fill="#DC2F30", font=title_font)
+        y_cursor += 82 if use_italic_serif else 76
+
+    # Subtitle
+    font_sub = load_font(FONT_SANS_REG if use_italic_serif else FONT_CJK_BOLD, 26)
+    sub_lines = wrap_text(draw, subtitle, font_sub, w - 172, max_lines=2)
+    y_cursor += 12
+    for line in sub_lines:
+        draw.text((86, y_cursor), line, fill="#424242", font=font_sub)
+        y_cursor += 36
+
+    # Bottom hairline & info bar
+    draw.line([(86, h - 134), (w - 86, h - 134)], fill="#141414", width=2)
+
+    # Badge pill
+    font_badge = load_font(FONT_SANS_BOLD, 22)
+    b_bbox = draw.textbbox((0, 0), badge_text, font=font_badge)
+    bw = (b_bbox[2] - b_bbox[0]) + 34
+    bh = 42
+    is_free_badge = "free" in badge_text.lower()
+    badge_bg = "#1A66FF" if is_free_badge else "#141414"
+    draw.rectangle([86, h - 112, 86 + bw, h - 112 + bh], fill=badge_bg)
+    draw.text((103, h - 103), badge_text, fill="#FFFFFF", font=font_badge)
+
+    # Meta line (dates / venue) auto-fitted within the inner frame
+    meta_x = 86 + bw + 24
+    meta_max_w = (w - 86) - meta_x
+    meta_size = 21
+    font_bottom = load_font(FONT_CJK_BOLD, meta_size)
+    while meta_size > 15 and (draw.textbbox((0, 0), meta_line, font=font_bottom)[2] > meta_max_w):
+        meta_size -= 1
+        font_bottom = load_font(FONT_CJK_BOLD, meta_size)
+    display_meta = meta_line
+    while len(display_meta) > 10 and (draw.textbbox((0, 0), display_meta, font=font_bottom)[2] > meta_max_w):
+        display_meta = display_meta[:-2].rstrip() + "…"
+    m_bbox = draw.textbbox((0, 0), display_meta, font=font_bottom)
+    meta_y = h - 112 + (bh - (m_bbox[3] - m_bbox[1])) // 2 - m_bbox[1]
+    draw.text((meta_x, meta_y), display_meta, fill="#141414", font=font_bottom)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_path, format="PNG", optimize=True)
+
+
+def render_og_tags(title: str, description: str, page_url: str, image_url: str) -> str:
+    t = html.escape(title)
+    d = html.escape(description)
+    u = html.escape(page_url)
+    img = html.escape(image_url)
+    return f"""  <link rel="canonical" href="{u}" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Korea Exhibition Guide" />
+  <meta property="og:title" content="{t}" />
+  <meta property="og:description" content="{d}" />
+  <meta property="og:url" content="{u}" />
+  <meta property="og:image" content="{img}" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{t}" />
+  <meta name="twitter:description" content="{d}" />
+  <meta name="twitter:image" content="{img}" />"""
 
 
 def render_header(root_prefix: str) -> str:
@@ -46,8 +201,8 @@ def render_header(root_prefix: str) -> str:
   </header>"""
 
 
-def render_footer() -> str:
-    return """  <footer class="site-footer">
+def render_footer(verified_en: str) -> str:
+    return f"""  <footer class="site-footer">
     <div class="container footer-inner">
       <div>
         <strong data-i18n="footerTitle">Korea Exhibition Guide</strong>
@@ -56,7 +211,7 @@ def render_footer() -> str:
         </p>
       </div>
       <div class="footer-right">
-        <span data-i18n="verifiedLabel">Fact-checked 14 Dec 2026</span>
+        <span data-i18n="verifiedLabel">{html.escape(verified_en)}</span>
         <a class="footer-link" href="#top" data-i18n="backToTop">Back to top ↑</a>
       </div>
     </div>
@@ -64,19 +219,35 @@ def render_footer() -> str:
 
 
 def build_home_html(data: dict) -> str:
+    site = data["site"]
+    base_url = site["baseUrl"].rstrip("/")
+    verified_en = site["verifiedLabelEn"]
     exhibitions = data["exhibitions"]
     total = len(exhibitions)
     cnt_acc = sum(1 for e in exhibitions if e["institutionKey"] == "acc")
     cnt_gma_main = sum(1 for e in exhibitions if e["institutionKey"] == "gma-main")
     cnt_gma_hjw = sum(1 for e in exhibitions if e["institutionKey"] == "gma-hjw")
 
+    page_title = "Korea Exhibition Guide — Gwangju & Korea Curated Art Exhibitions"
+    page_desc = (
+        f"Fact-checked English & Korean exhibition guide for international visitors in Korea, "
+        f"featuring {total} curated exhibitions across ACC and Gwangju Museum of Art."
+    )
+    og_block = render_og_tags(
+        title=page_title,
+        description=page_desc,
+        page_url=f"{base_url}/",
+        image_url=f"{base_url}/assets/og/home.png",
+    )
+
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Korea Exhibition Guide — Gwangju &amp; Korea Curated Art Exhibitions</title>
-  <meta name="description" content="Fact-checked English &amp; Korean exhibition guide for international visitors in Korea, featuring Gwangju Museum of Art and ACC exhibitions." />
+  <title>{html.escape(page_title)}</title>
+  <meta name="description" content="{html.escape(page_desc)}" />
+{og_block}
   <link rel="icon" type="image/svg+xml" href="{FAVICON}" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -93,7 +264,7 @@ def build_home_html(data: dict) -> str:
           <span class="eyebrow-blue" data-i18n="heroEyebrow">Korea Exhibition Guide · Edition 01 (Gwangju)</span>
           <span class="verified-pill">
             <span class="verified-dot" aria-hidden="true"></span>
-            <span data-i18n="verifiedLabel">Fact-checked 14 Dec 2026</span>
+            <span data-i18n="verifiedLabel">{html.escape(verified_en)}</span>
           </span>
         </div>
         <h1 class="display-red display-red-hero" data-i18n="heroTitle">Korea Exhibition Guide</h1>
@@ -159,7 +330,7 @@ def build_home_html(data: dict) -> str:
     </section>
   </main>
 
-{render_footer()}
+{render_footer(verified_en)}
 
   <script src="./assets/data.js"></script>
   <script src="./assets/app.js"></script>
@@ -168,33 +339,43 @@ def build_home_html(data: dict) -> str:
 """
 
 
-def build_detail_html(item: dict) -> str:
-    slug = html.escape(item["slug"])
-    title_en = item["officialTitleEn"] or item["titleKo"]
-    title_escaped = html.escape(title_en)
-    desc_escaped = html.escape(item["summaryEn"])
+def build_detail_html(site: dict, item: dict) -> str:
+    base_url = site["baseUrl"].rstrip("/")
+    verified_en = site["verifiedLabelEn"]
+    slug = item["slug"]
+    title_display = item["officialTitleEn"] or item["titleKo"]
+    page_title = f"{title_display} — Korea Exhibition Guide"
+    page_desc = f"{item['periodEn']} · {item['venueEn']}. {item['summaryEn']}"
+    og_image_url = item.get("posterImageUrl") or f"{base_url}/assets/og/{slug}.png"
+    og_block = render_og_tags(
+        title=page_title,
+        description=page_desc,
+        page_url=f"{base_url}/exhibitions/{slug}/",
+        image_url=og_image_url,
+    )
 
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{title_escaped} — Korea Exhibition Guide</title>
-  <meta name="description" content="{desc_escaped}" />
+  <title>{html.escape(page_title)}</title>
+  <meta name="description" content="{html.escape(page_desc)}" />
+{og_block}
   <link rel="icon" type="image/svg+xml" href="{FAVICON}" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="{FONTS_LINK}" rel="stylesheet" />
   <link rel="stylesheet" href="../../assets/style.css" />
 </head>
-<body data-page="detail" data-slug="{slug}" data-root="../../">
+<body data-page="detail" data-slug="{html.escape(slug)}" data-root="../../">
 {render_header("../../")}
 
   <main id="top">
     <div id="detailRoot"></div>
   </main>
 
-{render_footer()}
+{render_footer(verified_en)}
 
   <script src="../../assets/data.js"></script>
   <script src="../../assets/app.js"></script>
@@ -205,8 +386,34 @@ def build_detail_html(item: dict) -> str:
 
 def main() -> None:
     data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
+    site = data["site"]
+    verified_en = site["verifiedLabelEn"]
 
-    # 1. Write assets/data.js so pages work offline & on GitHub Pages with zero CORS issues
+    # 1. Generate 1200x630 typographic OG PNG share cards
+    generate_og_image(
+        out_path=OG_DIR / "home.png",
+        kicker="Gwangju Edition · 7 Curated Exhibitions",
+        title="Korea Exhibition Guide",
+        subtitle="Fact-checked exhibitions at ACC & Gwangju Museum of Art with practical checks for international visitors.",
+        meta_line="English & Korean Bilingual Guide",
+        badge_text="Edition 01 · Free & Special",
+        use_italic_serif=True,
+        verified_label=verified_en,
+    )
+    for item in data["exhibitions"]:
+        has_en = bool(item["officialTitleEn"])
+        generate_og_image(
+            out_path=OG_DIR / f"{item['slug']}.png",
+            kicker=item["categoryEn"],
+            title=item["officialTitleEn"] or item["titleKo"],
+            subtitle=item["displaySubtitleEn"],
+            meta_line=f"{item['periodEn']}  ·  {item['venueEn']}",
+            badge_text=item["feeBadgeEn"],
+            use_italic_serif=has_en,
+            verified_label=verified_en,
+        )
+
+    # 2. Write assets/data.js
     data_js = ROOT / "assets" / "data.js"
     data_js.write_text(
         "window.EXHIBITION_GUIDE_DATA = "
@@ -215,16 +422,16 @@ def main() -> None:
         encoding="utf-8",
     )
 
-    # 2. Write main index.html
+    # 3. Write main index.html
     (ROOT / "index.html").write_text(build_home_html(data), encoding="utf-8")
 
-    # 3. Write individual exhibition detail pages
+    # 4. Write individual exhibition detail pages
     for item in data["exhibitions"]:
         out_dir = ROOT / "exhibitions" / item["slug"]
         out_dir.mkdir(parents=True, exist_ok=True)
-        (out_dir / "index.html").write_text(build_detail_html(item), encoding="utf-8")
+        (out_dir / "index.html").write_text(build_detail_html(site, item), encoding="utf-8")
 
-    print(f"Built index.html + {len(data['exhibitions'])} detail pages successfully.")
+    print(f"Built index.html + {len(data['exhibitions'])} detail pages + {len(data['exhibitions']) + 1} OG images.")
 
 
 if __name__ == "__main__":
