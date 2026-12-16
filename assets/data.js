@@ -783,8 +783,7 @@ window.EXHIBITION_GUIDE_DATA = {
       "tipKo": "무료·예약 없이 입장. 도슨트는 매일 13:00(한국어), 금요일은 21:00까지 엽니다. 덕수궁 바로 옆이라 정동 산책과 묶기 좋아요.",
       "tipEn": "Free, no booking. Docent tours daily at 13:00 in Korean; Fridays open until 21:00. It sits beside Deoksugung, so it pairs well with a Jeong-dong walk.",
       "relatedSlugs": [
-        "sema-lynn-hershman-leeson-2026",
-        "gmpk-worlds-fairs-2026"
+        "sema-lynn-hershman-leeson-2026"
       ],
       "unconfirmedNotes": [
         "포스터 이미지·출처"
@@ -844,8 +843,7 @@ window.EXHIBITION_GUIDE_DATA = {
       "tipKo": "무료·예약 없이 입장. 도슨트는 매일 15:00(한국어)이고 〈로나〉·〈딥 컨택트〉·〈에이전트 루비〉는 이번에 한국어로 처음 서비스됩니다. 2·3층을 쓰니 1시간 30분~2시간을 잡으세요.",
       "tipEn": "Free, no booking. Docent tours daily at 15:00 in Korean, and Lorna, Deep Contact and Agent Ruby are offered in Korean for the first time. It fills two floors, so allow 1.5–2 hours.",
       "relatedSlugs": [
-        "sema-yomo-jomo-seulgi-lee-2026",
-        "gmpk-worlds-fairs-2026"
+        "sema-yomo-jomo-seulgi-lee-2026"
       ],
       "unconfirmedNotes": [
         "포스터 이미지·출처"
