@@ -4,9 +4,40 @@
   var STORAGE_KEY = 'keg_guide_lang';
   var DATA = window.EXHIBITION_GUIDE_DATA || { site: {}, exhibitions: [] };
 
-  var totalCount = DATA.exhibitions.length;
-  var gwangjuCount = DATA.exhibitions.filter(function (e) { return e.regionKey === 'gwangju'; }).length;
-  var seoulCount = DATA.exhibitions.filter(function (e) { return e.regionKey === 'seoul'; }).length;
+  function parsePeriodDate(value) {
+    if (!value) return '';
+    var m = String(value).match(/(\d{4})\.(\d{2})\.(\d{2})/);
+    return m ? m[1] + '-' + m[2] + '-' + m[3] : '';
+  }
+
+  function periodBounds(item) {
+    var start = item.startDate || '';
+    var end = item.endDate || '';
+    if (!start || !end) {
+      var matches = String(item.periodKo || item.periodEn || '').match(/\d{4}\.\d{2}\.\d{2}/g) || [];
+      if (matches.length >= 2) {
+        if (!start) start = parsePeriodDate(matches[0]);
+        if (!end) end = parsePeriodDate(matches[matches.length - 1]);
+      }
+    }
+    return { start: start || '0000-01-01', end: end || '9999-12-31' };
+  }
+
+  function compareByPeriod(a, b) {
+    var pa = periodBounds(a);
+    var pb = periodBounds(b);
+    if (pa.end !== pb.end) return pa.end < pb.end ? -1 : 1;
+    if (pa.start !== pb.start) return pa.start < pb.start ? -1 : 1;
+    var sa = String(a.slug || '');
+    var sb = String(b.slug || '');
+    return sa < sb ? -1 : (sa > sb ? 1 : 0);
+  }
+
+  // Exhibition list is always shown in period order: closing date soonest first, ties by opening date.
+  var sortedExhibitions = DATA.exhibitions.slice().sort(compareByPeriod);
+  var totalCount = sortedExhibitions.length;
+  var gwangjuCount = sortedExhibitions.filter(function (e) { return e.regionKey === 'gwangju'; }).length;
+  var seoulCount = sortedExhibitions.filter(function (e) { return e.regionKey === 'seoul'; }).length;
 
   var UI = {
     en: {
@@ -17,9 +48,9 @@
       regionSeoul: 'Seoul',
       heroEyebrow: 'Korea Exhibition Guide · Edition 02 (Gwangju & Seoul)',
       heroTitle: 'Korea Exhibition Guide',
-      heroSub: 'Fact-checked exhibitions in Gwangju and Seoul — prioritized by new openings, Korean heritage, and major museum showcases — with practical ticketing, card, and phone-verification checks for international visitors.',
+      heroSub: 'Fact-checked exhibitions in Gwangju and Seoul — listed by closing date, soonest first — with practical ticketing, card, and phone-verification checks for international visitors.',
       verifiedLabel: (DATA.site && DATA.site.verifiedLabelEn) || 'Fact-checked 16 Dec 2026',
-      priorityLegend: 'Priority: ① Newly Opening · ② Korean Heritage & Special · ③ Featured',
+      priorityLegend: 'Sorted by closing date (soonest first)',
       heroCountTag: 'Gwangju & Seoul · ' + totalCount + ' Exhibitions (Gwangju ' + gwangjuCount + ' · Seoul ' + seoulCount + ')',
       regionFilterLabel: 'Region',
       regionAll: 'All',
@@ -96,9 +127,9 @@
       regionSeoul: '서울',
       heroEyebrow: '한국 전시 가이드 · Edition 02 (광주·서울)',
       heroTitle: '한국 전시 가이드',
-      heroSub: '광주와 서울의 주요 전시를 신규 개막·한국적 전시·주목할 기획전 순으로 정리한 팩트체크 가이드입니다. 외국인 방문객을 위한 해외카드 결제·한국 휴대폰 본인인증·교통편 실전 체크를 함께 제공합니다.',
+      heroSub: '광주와 서울의 주요 전시를 마감이 빠른 순으로 정리한 팩트체크 가이드입니다. 외국인 방문객을 위한 해외카드 결제·한국 휴대폰 본인인증·교통편 실전 체크를 함께 제공합니다.',
       verifiedLabel: (DATA.site && DATA.site.verifiedLabelKo) || '2026.12.16 팩트체크 기준',
-      priorityLegend: '우선순위: ① 신규 개막 · ② 한국적·특별 전시 · ③ 주요 기획전',
+      priorityLegend: '마감 빠른 순 정렬 (종료일 기준)',
       heroCountTag: '광주·서울 · 총 ' + totalCount + '건 (광주 ' + gwangjuCount + ' · 서울 ' + seoulCount + ')',
       regionFilterLabel: '지역',
       regionAll: '전체',
@@ -347,7 +378,7 @@
 
     syncFilterControls();
 
-    var list = DATA.exhibitions.filter(function (item) {
+    var list = sortedExhibitions.filter(function (item) {
       var matchRegion = state.region === 'all' || item.regionKey === state.region;
       var matchInst = state.institution === 'all' || item.institutionKey === state.institution;
       return matchRegion && matchInst;
@@ -409,7 +440,7 @@
           '<div class="card-plate">' +
             '<div class="card-plate-top">' +
               '<span class="card-kicker">' + escapeHtml(kicker) + '</span>' +
-              '<span class="card-rank">' + escapeHtml(formatPlateRank(item.rank)) + '</span>' +
+              '<span class="card-rank">' + escapeHtml(formatPlateRank(sortedExhibitions.indexOf(item) + 1)) + '</span>' +
             '</div>' +
             '<div class="card-plate-badges">' +
               '<span class="region-pill ' + (item.regionKey === 'seoul' ? 'is-seoul' : 'is-gwangju') + '">' + escapeHtml(regionLabel(item.regionKey, lang)) + '</span>' +

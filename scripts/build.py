@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
@@ -36,6 +37,46 @@ FONT_EN_ITALIC = "/usr/share/fonts/truetype/freefont/FreeSerifBoldItalic.ttf"
 FONT_CJK_BOLD = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
 FONT_SANS_BOLD = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
 FONT_SANS_REG = "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"
+
+
+DATE_RE = re.compile(r"(\d{4})\.(\d{2})\.(\d{2})")
+
+
+def period_bounds(item: dict) -> tuple[str, str]:
+    """Return (startDate, endDate) as ISO YYYY-MM-DD strings.
+
+    Prefers explicit startDate/endDate fields; falls back to parsing the Korean or
+    English period strings; unparseable bounds sort last.
+    """
+    start = item.get("startDate") or ""
+    end = item.get("endDate") or ""
+    if not (start and end):
+        for key in ("periodKo", "periodEn"):
+            found = DATE_RE.findall(item.get(key) or "")
+            if len(found) >= 2:
+                if not start:
+                    start = "-".join(found[0])
+                if not end:
+                    end = "-".join(found[-1])
+                break
+    return start or "0000-01-01", end or "9999-12-31"
+
+
+def period_sort_key(item: dict) -> tuple[str, str, str]:
+    """Closing date first (soonest first), then opening date, then slug."""
+    start, end = period_bounds(item)
+    return (end, start, item.get("slug", ""))
+
+
+def sort_exhibitions(exhibitions: list[dict]) -> list[dict]:
+    """Order every exhibition by period (end_date asc, then start_date asc) and renumber rank 1..N."""
+    ordered = sorted(exhibitions, key=period_sort_key)
+    ranked: list[dict] = []
+    for i, item in enumerate(ordered, 1):
+        copy = dict(item)
+        copy["rank"] = i
+        ranked.append(copy)
+    return ranked
 
 
 def load_font(path: str, size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -277,11 +318,11 @@ def build_home_html(data: dict) -> str:
         </div>
         <h1 class="display-red display-red-hero" data-i18n="heroTitle">Korea Exhibition Guide</h1>
         <p class="hero-sub" data-i18n="heroSub">
-          Fact-checked exhibitions in Gwangju and Seoul — prioritized by new openings, Korean heritage, and major museum showcases — with practical ticketing, card, and phone-verification checks for international visitors.
+          Fact-checked exhibitions in Gwangju and Seoul — listed by closing date, soonest first — with practical ticketing, card, and phone-verification checks for international visitors.
         </p>
         <div class="hero-rule-bar">
           <div class="priority-legend" data-i18n="priorityLegend">
-            Priority: ① Newly Opening · ② Korean Heritage &amp; Special · ③ Featured
+            Sorted by closing date (soonest first)
           </div>
           <div data-i18n="heroCountTag">Gwangju &amp; Seoul · {total} Exhibitions (Gwangju {cnt_gw} · Seoul {cnt_se})</div>
         </div>
@@ -428,7 +469,9 @@ def main() -> None:
     data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
     site = data["site"]
     verified_en = site["verifiedLabelEn"]
-    exhibitions = data["exhibitions"]
+    # Always present the list by exhibition period: closing date ascending, then opening date ascending.
+    exhibitions = sort_exhibitions(data["exhibitions"])
+    data = dict(data, exhibitions=exhibitions)
     total = len(exhibitions)
     cnt_gw = sum(1 for e in exhibitions if e["regionKey"] == "gwangju")
     cnt_se = sum(1 for e in exhibitions if e["regionKey"] == "seoul")
