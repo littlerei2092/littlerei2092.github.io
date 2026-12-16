@@ -4,27 +4,38 @@
   var STORAGE_KEY = 'keg_guide_lang';
   var DATA = window.EXHIBITION_GUIDE_DATA || { site: {}, exhibitions: [] };
 
+  var totalCount = DATA.exhibitions.length;
+  var gwangjuCount = DATA.exhibitions.filter(function (e) { return e.regionKey === 'gwangju'; }).length;
+  var seoulCount = DATA.exhibitions.filter(function (e) { return e.regionKey === 'seoul'; }).length;
+
   var UI = {
     en: {
       siteName: 'Korea Exhibition Guide',
-      brandTag: 'Curated for International Visitors',
+      brandTag: 'Edition 02 · Gwangju & Seoul',
       homeCrumb: 'All Exhibitions',
-      heroEyebrow: 'Korea Exhibition Guide · Edition 01 (Gwangju)',
+      regionGwangju: 'Gwangju',
+      regionSeoul: 'Seoul',
+      heroEyebrow: 'Korea Exhibition Guide · Edition 02 (Gwangju & Seoul)',
       heroTitle: 'Korea Exhibition Guide',
-      heroSub: 'Fact-checked exhibitions across Korea, prioritized by new openings, Korean craft & ink heritage, and major international showcases — with practical checks for international visitors.',
-      verifiedLabel: (DATA.site && DATA.site.verifiedLabelEn) || 'Fact-checked 14 Dec 2026',
+      heroSub: 'Fact-checked exhibitions in Gwangju and Seoul — prioritized by new openings, Korean heritage, and major museum showcases — with practical ticketing, card, and phone-verification checks for international visitors.',
+      verifiedLabel: (DATA.site && DATA.site.verifiedLabelEn) || 'Fact-checked 16 Dec 2026',
       priorityLegend: 'Priority: ① Newly Opening · ② Korean Heritage & Special · ③ Featured',
-      heroCountTag: 'Gwangju Edition · ' + DATA.exhibitions.length + ' Exhibitions',
+      heroCountTag: 'Gwangju & Seoul · ' + totalCount + ' Exhibitions (Gwangju ' + gwangjuCount + ' · Seoul ' + seoulCount + ')',
+      regionFilterLabel: 'Region',
+      regionAll: 'All',
       filterLabel: 'Venue',
       filterAll: 'All',
       filterAcc: 'ACC (Asian Culture Center)',
       filterGmaMain: 'GMA Main Building',
       filterGmaHjw: 'Ha Jung-woong Museum',
+      filterSacHangaram: 'Seoul Arts Center · Hangaram Art Museum',
+      filterGmpk: 'National Palace Museum of Korea',
+      filterSemaSeosomun: 'Seoul Museum of Art · Seosomun',
       showingCount: function (n) {
         return 'Showing ' + n + (n === 1 ? ' exhibition' : ' exhibitions');
       },
       statusUpcoming: 'Opening Soon',
-      statusNew: 'Just Opened',
+      statusNew: 'On View · New',
       statusOnView: 'On View',
       officialEnLabel: 'Official EN Title',
       officialEnUrlLabel: 'Official EN Page',
@@ -56,41 +67,54 @@
       btnOfficialPending: 'Official: Not confirmed',
       btnMap: 'Google Map ↗',
       relatedCardLabel: 'Related Exhibitions',
+      sameBuildingCardLabel: 'Also in the Same Building',
       detailPracticalHeading: 'Foreign Visitor Practical Check',
       detailOverviewHeading: 'Exhibition Overview',
       detailInfoHeading: 'Essential Information',
       detailTipHeading: 'Visitor Note',
+      sameBuildingEyebrow: 'Same Building · One-Visit Route',
+      sameBuildingTitle: 'Also in the Same Building',
+      sameBuildingNoteHangaram: 'From 28 January 2027, all three reopening exhibitions across 1F, 2F, and 3F of Hangaram Art Museum can be visited together in a single day.',
+      sameBuildingNoteSema: 'Both exhibitions run inside Seosomun Main Branch (1F and 2F–3F) with free, walk-in admission — easy to pair in one visit.',
+      sameBuildingNoteDefault: 'These exhibitions are held inside the same museum complex and can easily be combined in one visit.',
       detailRelatedEyebrow: 'Continue Exploring',
       detailRelatedTitle: 'Related Exhibitions',
       detailRelatedCta: 'Open detail guide →',
       partnerEyebrow: 'Seoul Data Integration Ready',
       partnerTitle: 'Connected with Seoul Pop Guide public JSON feeds',
-      partnerNote: 'Authorized to reference seoulpopguide.com (events.json / events_ko.json) for consistent formatting and upcoming Seoul related exhibition links. Official dates, fees, and links are always verified against primary museum sources.',
-      footerTitle: 'Korea Exhibition Guide',
+      partnerNote: 'Authorized to reference seoulpopguide.com (events.json / events_ko.json) for consistent formatting and Seoul exhibition linking. Official dates, fees, and links are always verified against primary museum sources.',
+      footerTitle: 'Korea Exhibition Guide — Edition 02 (Gwangju & Seoul)',
       footerNote: 'Only fact-checked details are published. Any item not yet verified on an official page is explicitly marked “Not confirmed” rather than guessed.',
       backToTop: 'Back to top ↑',
       backToList: '← Back to all exhibitions'
     },
     ko: {
       siteName: '한국 전시 가이드',
-      brandTag: '외국인 방문객을 위한 영문 전시 가이드',
+      brandTag: 'Edition 02 · 광주·서울',
       homeCrumb: '전체 전시',
-      heroEyebrow: '한국 전시 가이드 · 1차본 (광주)',
+      regionGwangju: '광주',
+      regionSeoul: '서울',
+      heroEyebrow: '한국 전시 가이드 · Edition 02 (광주·서울)',
       heroTitle: '한국 전시 가이드',
-      heroSub: '새롭게 시작하는 전시, 한국적인 전통공예·수묵·특별전, 주목할 기획전 순으로 정리한 팩트체크 전시 안내입니다. 외국인 방문객을 위한 실전 체크 항목을 함께 제공합니다.',
-      verifiedLabel: (DATA.site && DATA.site.verifiedLabelKo) || '2026.12.14 팩트체크 기준',
+      heroSub: '광주와 서울의 주요 전시를 신규 개막·한국적 전시·주목할 기획전 순으로 정리한 팩트체크 가이드입니다. 외국인 방문객을 위한 해외카드 결제·한국 휴대폰 본인인증·교통편 실전 체크를 함께 제공합니다.',
+      verifiedLabel: (DATA.site && DATA.site.verifiedLabelKo) || '2026.12.16 팩트체크 기준',
       priorityLegend: '우선순위: ① 신규 개막 · ② 한국적·특별 전시 · ③ 주요 기획전',
-      heroCountTag: '광주 1차본 · 총 ' + DATA.exhibitions.length + '건',
+      heroCountTag: '광주·서울 · 총 ' + totalCount + '건 (광주 ' + gwangjuCount + ' · 서울 ' + seoulCount + ')',
+      regionFilterLabel: '지역',
+      regionAll: '전체',
       filterLabel: '관람 기관',
       filterAll: '전체',
       filterAcc: '국립아시아문화전당 (ACC)',
       filterGmaMain: '광주시립미술관 본관',
       filterGmaHjw: '하정웅미술관',
+      filterSacHangaram: '예술의전당 한가람미술관',
+      filterGmpk: '국립고궁박물관',
+      filterSemaSeosomun: '서울시립미술관 서소문본관',
       showingCount: function (n) {
         return '표시 중인 전시 ' + n + '건';
       },
       statusUpcoming: '개막 예정',
-      statusNew: '신규 개막',
+      statusNew: '전시 중 · 신규',
       statusOnView: '전시 중',
       officialEnLabel: '공식 영문명',
       officialEnUrlLabel: '공식 영문 링크',
@@ -122,17 +146,23 @@
       btnOfficialPending: '공식 링크: 확인 안 됨',
       btnMap: '지도 ↗',
       relatedCardLabel: '연관 전시',
+      sameBuildingCardLabel: '같은 건물 전시',
       detailPracticalHeading: '외국인 방문객 실전 체크',
       detailOverviewHeading: '전시 소개',
       detailInfoHeading: '기본 관람 정보',
       detailTipHeading: '방문 메모',
+      sameBuildingEyebrow: '같은 건물 · 한 번에 둘러보기',
+      sameBuildingTitle: '같은 건물에서 함께 볼 수 있는 전시',
+      sameBuildingNoteHangaram: '2027년 1월 28일부터는 한가람미술관 1·2·3층 재개관 전시 3편을 하루 동선으로 한꺼번에 관람할 수 있습니다.',
+      sameBuildingNoteSema: '서소문본관 한 건물(1층 · 2·3층) 안에서 두 전시를 무료·예약 없이 이어서 볼 수 있습니다.',
+      sameBuildingNoteDefault: '같은 미술관·문화전당 안에서 함께 둘러볼 수 있는 전시입니다.',
       detailRelatedEyebrow: '함께 보기',
       detailRelatedTitle: '연관 전시',
       detailRelatedCta: '상세 페이지 보기 →',
       partnerEyebrow: '서울 전시 연계 준비 완료',
       partnerTitle: '서울팝가이드(seoulpopguide.com) 공개 JSON 피드 연계',
-      partnerNote: '서울팝가이드 공개 피드(events_ko.json / events.json)를 참고해 표기 형식을 맞추고 향후 서울 연관 전시를 함께 연결할 수 있도록 구성했습니다. 기간·장소·요금·공식 링크는 공식 페이지 확인을 원칙으로 합니다.',
-      footerTitle: '한국 전시 가이드',
+      partnerNote: '서울팝가이드 공개 피드(events_ko.json / events.json)를 참고해 표기 형식을 맞추고 서울 연관 전시를 함께 연결할 수 있도록 구성했습니다. 기간·장소·요금·공식 링크는 공식 페이지 확인을 원칙으로 합니다.',
+      footerTitle: '한국 전시 가이드 — Edition 02 (광주·서울)',
       footerNote: '팩트체크가 완료된 정보만 수록하며, 공식 페이지에서 확인되지 않은 항목은 추측하지 않고 “확인 안 됨”으로 표기합니다.',
       backToTop: '맨 위로 ↑',
       backToList: '← 전체 전시 목록으로'
@@ -166,6 +196,10 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+
+  function formatPlateRank(rank) {
+    return 'No. ' + (rank < 10 ? '0' + rank : String(rank));
   }
 
   function mapUrl(query) {
@@ -211,6 +245,11 @@
     return { text: item.titleKo, isEnConfirmed: false };
   }
 
+  function regionLabel(regionKey, lang) {
+    var t = UI[lang];
+    return regionKey === 'seoul' ? t.regionSeoul : t.regionGwangju;
+  }
+
   function statusTagHtml(item, lang) {
     var t = UI[lang];
     if (item.status === 'upcoming') {
@@ -219,12 +258,25 @@
     if (item.status === 'new') {
       return '<span class="card-status-new">' + escapeHtml(t.statusNew) + '</span>';
     }
-    return '';
+    return '<span class="card-status-onview">' + escapeHtml(t.statusOnView) + '</span>';
+  }
+
+  function cardPaymentClasses(status) {
+    if (status === 'na_free') return { badge: 'badge-ok', cell: '', value: 'is-blue' };
+    if (status === 'box_office_ok') return { badge: 'badge-box-office', cell: 'is-caution', value: 'is-caution' };
+    return { badge: 'badge-unconfirmed', cell: 'is-unconfirmed', value: 'is-unconfirmed' };
+  }
+
+  function phoneAuthClasses(status) {
+    if (status === 'not_required') return { badge: 'badge-ok', cell: '', value: 'is-blue' };
+    if (status === 'korean_phone_required') return { badge: 'badge-phone-req', cell: 'is-warn', value: 'is-warn' };
+    return { badge: 'badge-unconfirmed', cell: 'is-unconfirmed', value: 'is-unconfirmed' };
   }
 
   var state = {
     lang: getSavedLang(),
-    filter: 'all'
+    region: 'all',
+    institution: 'all'
   };
 
   var pageType = document.body.getAttribute('data-page') || 'home';
@@ -237,8 +289,8 @@
 
     if (pageType === 'home') {
       document.title = state.lang === 'en'
-        ? 'Korea Exhibition Guide — Gwangju & Korea Curated Art Exhibitions'
-        : '한국 전시 가이드 — 영문 한국 전시 안내 (1차본)';
+        ? 'Korea Exhibition Guide — Edition 02 · Gwangju & Seoul'
+        : '한국 전시 가이드 — Edition 02 · 광주·서울';
     } else {
       var current = findBySlug(currentSlug);
       if (current) {
@@ -262,21 +314,43 @@
     }
   }
 
+  function syncFilterControls() {
+    var regionBtns = document.querySelectorAll('.region-btn');
+    for (var r = 0; r < regionBtns.length; r++) {
+      var isRegActive = regionBtns[r].getAttribute('data-region-filter') === state.region;
+      regionBtns[r].setAttribute('aria-pressed', String(isRegActive));
+    }
+
+    var instBtns = document.querySelectorAll('.inst-btn');
+    for (var i = 0; i < instBtns.length; i++) {
+      var btn = instBtns[i];
+      var instKey = btn.getAttribute('data-filter');
+      var btnRegion = btn.getAttribute('data-region');
+      var visible = state.region === 'all' || instKey === 'all' || btnRegion === state.region;
+      btn.classList.toggle('is-hidden', !visible);
+      btn.setAttribute('aria-pressed', String(instKey === state.institution));
+    }
+
+    var allVenueCount = document.getElementById('countVenueAll');
+    if (allVenueCount) {
+      if (state.region === 'gwangju') allVenueCount.textContent = String(gwangjuCount);
+      else if (state.region === 'seoul') allVenueCount.textContent = String(seoulCount);
+      else allVenueCount.textContent = String(totalCount);
+    }
+  }
+
   function renderHome() {
     var t = UI[state.lang];
     var grid = document.getElementById('exhibitionGrid');
     var statusEl = document.getElementById('filterStatus');
     if (!grid) return;
 
-    var filterBtns = document.querySelectorAll('.filter-btn');
-    for (var i = 0; i < filterBtns.length; i++) {
-      var isSelected = filterBtns[i].getAttribute('data-filter') === state.filter;
-      filterBtns[i].setAttribute('aria-pressed', String(isSelected));
-    }
+    syncFilterControls();
 
     var list = DATA.exhibitions.filter(function (item) {
-      if (state.filter === 'all') return true;
-      return item.institutionKey === state.filter;
+      var matchRegion = state.region === 'all' || item.regionKey === state.region;
+      var matchInst = state.institution === 'all' || item.institutionKey === state.institution;
+      return matchRegion && matchInst;
     });
 
     if (statusEl) {
@@ -299,21 +373,22 @@
       var phoneAuth = lang === 'ko' ? item.phoneAuthKo : item.phoneAuthEn;
       var summary = lang === 'ko' ? item.summaryKo : item.summaryEn;
 
-      var statusTag = statusTagHtml(item, lang);
+      var payStyle = cardPaymentClasses(item.foreignCardStatus);
+      var authStyle = phoneAuthClasses(item.phoneAuthStatus);
+
       var officialEnPill = (!item.officialTitleEn && lang === 'en')
         ? ' <span class="unconfirmed-inline">' + escapeHtml(t.officialEnLabel + ': ' + t.unconfirmed) + '</span>'
         : '';
 
-      var cardBadgeClass = item.foreignCardStatus === 'na_free' ? 'badge-ok' : 'badge-unconfirmed';
-      var authBadgeClass = item.phoneAuthStatus === 'not_required' ? 'badge-ok' : 'badge-unconfirmed';
-
       var officialBtnHtml = item.officialUrl
-        ? '<a class="btn btn-official" href="' + escapeHtml(item.officialUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(t.btnOfficial) + '</a>'
+        ? '<a class="btn btn-official" href="' + escapeHtml(lang === 'en' && item.officialUrlEn && item.officialUrlEnStatus === 'confirmed' ? item.officialUrlEn : item.officialUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(t.btnOfficial) + '</a>'
         : '<span class="btn btn-official is-disabled" aria-disabled="true">' + escapeHtml(t.btnOfficialPending) + '</span>';
 
-      var relatedHtml = (item.relatedSlugs || []).slice(0, 2).map(function (rSlug) {
-        var rel = findBySlug(rSlug);
-        if (!rel) return '';
+      var relItems = (item.relatedSlugs || []).map(findBySlug).filter(Boolean);
+      var hasSameBuilding = relItems.some(function (rel) { return rel.institutionKey === item.institutionKey; });
+      var relatedLabel = hasSameBuilding ? t.sameBuildingCardLabel : t.relatedCardLabel;
+
+      var relatedHtml = relItems.slice(0, 2).map(function (rel) {
         var rTitle = displayTitle(rel, lang).text;
         return '<a class="related-chip" href="' + rootPrefix + 'exhibitions/' + escapeHtml(rel.slug) + '/index.html">' +
           '<span>' + escapeHtml(rTitle) + '</span><span aria-hidden="true">→</span></a>';
@@ -334,9 +409,12 @@
           '<div class="card-plate">' +
             '<div class="card-plate-top">' +
               '<span class="card-kicker">' + escapeHtml(kicker) + '</span>' +
-              '<span class="card-rank">No. 0' + escapeHtml(item.rank) + '</span>' +
+              '<span class="card-rank">' + escapeHtml(formatPlateRank(item.rank)) + '</span>' +
             '</div>' +
-            (statusTag ? '<div>' + statusTag + '</div>' : '') +
+            '<div class="card-plate-badges">' +
+              '<span class="region-pill ' + (item.regionKey === 'seoul' ? 'is-seoul' : 'is-gwangju') + '">' + escapeHtml(regionLabel(item.regionKey, lang)) + '</span>' +
+              statusTagHtml(item, lang) +
+            '</div>' +
           '</div>' +
           '<div class="card-body">' +
             '<a class="card-title-link" href="' + detailHref + '">' +
@@ -347,8 +425,8 @@
             '<p class="card-subtitle">' + escapeHtml(subtitle) + officialEnPill + '</p>' +
             '<div class="check-badges">' +
               '<span class="badge ' + (item.isFree ? 'badge-free' : 'badge-paid') + '">' + escapeHtml(feeBadge) + '</span>' +
-              '<span class="badge ' + cardBadgeClass + '">' + escapeHtml(t.cardBadgeCardPrefix + foreignCard) + '</span>' +
-              '<span class="badge ' + authBadgeClass + '">' + escapeHtml(t.cardBadgeAuthPrefix + phoneAuth) + '</span>' +
+              '<span class="badge ' + payStyle.badge + '">' + escapeHtml(t.cardBadgeCardPrefix + foreignCard) + '</span>' +
+              '<span class="badge ' + authStyle.badge + '">' + escapeHtml(t.cardBadgeAuthPrefix + phoneAuth) + '</span>' +
             '</div>' +
             '<dl class="meta-list">' +
               '<div class="meta-row"><dt>' + escapeHtml(t.labelPeriod) + '</dt><dd>' + escapeHtml(period) + '</dd></div>' +
@@ -365,12 +443,32 @@
             '</div>' +
           '</div>' +
           '<div class="card-related">' +
-            '<span class="card-related-label">' + escapeHtml(t.relatedCardLabel) + '</span>' +
+            '<span class="card-related-label">' + escapeHtml(relatedLabel) + '</span>' +
             '<div class="card-related-links">' + relatedHtml + '</div>' +
           '</div>' +
         '</article>'
       );
     }).join('');
+  }
+
+  function renderRelatedCard(rel, lang, t) {
+    var rTitleInfo = displayTitle(rel, lang);
+    var rPeriod = lang === 'ko' ? rel.periodKo : rel.periodEn;
+    var rVenue = lang === 'ko' ? rel.venueKo : rel.venueEn;
+    var rFeeBadge = lang === 'ko' ? rel.feeBadgeKo : rel.feeBadgeEn;
+    return (
+      '<a class="related-card" href="' + rootPrefix + 'exhibitions/' + escapeHtml(rel.slug) + '/index.html">' +
+        '<div style="display:flex;flex-wrap:wrap;gap:0.35rem;align-items:center;">' +
+          statusTagHtml(rel, lang) +
+          '<span class="badge ' + (rel.isFree ? 'badge-free' : 'badge-paid') + '">' + escapeHtml(rFeeBadge) + '</span>' +
+        '</div>' +
+        '<h3 class="related-card-title ' + (rTitleInfo.isEnConfirmed ? 'is-en-confirmed' : 'is-en-unconfirmed') + '">' +
+          escapeHtml(rTitleInfo.text) +
+        '</h3>' +
+        '<div class="related-card-meta">' + escapeHtml(rPeriod) + '<br />' + escapeHtml(rVenue) + '</div>' +
+        '<span class="related-card-cta">' + escapeHtml(t.detailRelatedCta) + '</span>' +
+      '</a>'
+    );
   }
 
   function renderDetail() {
@@ -398,6 +496,10 @@
     var organizer = lang === 'ko' ? item.organizerKo : item.organizerEn;
     var summary = lang === 'ko' ? item.summaryKo : item.summaryEn;
     var tip = lang === 'ko' ? item.tipKo : item.tipEn;
+    var paymentNote = lang === 'ko' ? item.paymentGuideNoteKo : item.paymentGuideNoteEn;
+
+    var payStyle = cardPaymentClasses(item.foreignCardStatus);
+    var authStyle = phoneAuthClasses(item.phoneAuthStatus);
 
     var officialBtnHtml = item.officialUrl
       ? '<a class="btn btn-official" href="' + escapeHtml(item.officialUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(t.btnOfficial) + '</a>'
@@ -417,27 +519,34 @@
           '<p class="poster-placeholder-note">' + escapeHtml(t.posterPendingNote) + '</p>' +
         '</div>';
 
-    var relatedCardsHtml = (item.relatedSlugs || []).map(function (rSlug) {
-      var rel = findBySlug(rSlug);
-      if (!rel) return '';
-      var rTitleInfo = displayTitle(rel, lang);
-      var rPeriod = lang === 'ko' ? rel.periodKo : rel.periodEn;
-      var rVenue = lang === 'ko' ? rel.venueKo : rel.venueEn;
-      var rFeeBadge = lang === 'ko' ? rel.feeBadgeKo : rel.feeBadgeEn;
-      return (
-        '<a class="related-card" href="' + rootPrefix + 'exhibitions/' + escapeHtml(rel.slug) + '/index.html">' +
-          '<div><span class="badge ' + (rel.isFree ? 'badge-free' : 'badge-paid') + '">' + escapeHtml(rFeeBadge) + '</span></div>' +
-          '<h3 class="related-card-title ' + (rTitleInfo.isEnConfirmed ? 'is-en-confirmed' : 'is-en-unconfirmed') + '">' +
-            escapeHtml(rTitleInfo.text) +
-          '</h3>' +
-          '<div class="related-card-meta">' + escapeHtml(rPeriod) + '<br />' + escapeHtml(rVenue) + '</div>' +
-          '<span class="related-card-cta">' + escapeHtml(t.detailRelatedCta) + '</span>' +
-        '</a>'
-      );
-    }).join('');
+    var paymentQuoteHtml = paymentNote
+      ? '<div class="payment-guide-quote">' + escapeHtml(paymentNote) + '</div>'
+      : '';
 
-    var cardUnconfirmed = item.foreignCardStatus !== 'na_free';
-    var authUnconfirmed = item.phoneAuthStatus !== 'not_required';
+    var relatedItems = (item.relatedSlugs || []).map(findBySlug).filter(Boolean);
+    var sameBuildingItems = relatedItems.filter(function (rel) { return rel.institutionKey === item.institutionKey; });
+    var otherRelatedItems = relatedItems.filter(function (rel) { return rel.institutionKey !== item.institutionKey; });
+
+    var sameBuildingNote = t.sameBuildingNoteDefault;
+    if (item.institutionKey === 'sac-hangaram') sameBuildingNote = t.sameBuildingNoteHangaram;
+    else if (item.institutionKey === 'sema-seosomun') sameBuildingNote = t.sameBuildingNoteSema;
+
+    var sameBuildingHtml = sameBuildingItems.length > 0
+      ? '<div class="same-building-block">' +
+          '<span class="eyebrow-blue">' + escapeHtml(t.sameBuildingEyebrow) + '</span>' +
+          '<h2 class="display-red display-red-section" style="margin-top:0.45rem;">' + escapeHtml(t.sameBuildingTitle) + '</h2>' +
+          '<p class="same-building-note">' + escapeHtml(sameBuildingNote) + '</p>' +
+          '<div class="related-grid">' + sameBuildingItems.map(function (r) { return renderRelatedCard(r, lang, t); }).join('') + '</div>' +
+        '</div>'
+      : '';
+
+    var otherRelatedHtml = otherRelatedItems.length > 0
+      ? '<div>' +
+          '<span class="eyebrow-blue">' + escapeHtml(t.detailRelatedEyebrow) + '</span>' +
+          '<h2 class="display-red display-red-section" style="margin-top:0.55rem;">' + escapeHtml(t.detailRelatedTitle) + '</h2>' +
+          '<div class="related-grid">' + otherRelatedItems.map(function (r) { return renderRelatedCard(r, lang, t); }).join('') + '</div>' +
+        '</div>'
+      : '';
 
     var optionalRows = '';
     if (artists) {
@@ -455,6 +564,8 @@
         '<nav class="breadcrumb-bar" aria-label="Breadcrumb">' +
           '<a class="breadcrumb-link" href="' + rootPrefix + 'index.html">' + escapeHtml(t.homeCrumb) + '</a>' +
           '<span aria-hidden="true">/</span>' +
+          '<span>' + escapeHtml(regionLabel(item.regionKey, lang)) + '</span>' +
+          '<span aria-hidden="true">/</span>' +
           '<span>' + escapeHtml(lang === 'ko' ? item.institutionKo : item.institutionEn) + '</span>' +
         '</nav>' +
 
@@ -471,6 +582,7 @@
             (!item.officialTitleEn ? ' <span class="unconfirmed-inline">' + escapeHtml(t.officialEnLabel + ': ' + t.unconfirmed) + '</span>' : '') +
           '</p>' +
           '<div class="check-badges">' +
+            '<span class="region-pill ' + (item.regionKey === 'seoul' ? 'is-seoul' : 'is-gwangju') + '">' + escapeHtml(regionLabel(item.regionKey, lang)) + '</span>' +
             statusTagHtml(item, lang) +
             '<span class="badge ' + (item.isFree ? 'badge-free' : 'badge-paid') + '">' + escapeHtml(feeBadge) + '</span>' +
           '</div>' +
@@ -487,15 +599,16 @@
                   '<span class="check-cell-label">' + escapeHtml(t.labelFee) + '</span>' +
                   '<span class="check-cell-value ' + (item.isFree ? 'is-blue' : '') + '">' + escapeHtml(fee) + '</span>' +
                 '</div>' +
-                '<div class="check-cell ' + (cardUnconfirmed ? 'is-unconfirmed' : '') + '">' +
+                '<div class="check-cell ' + payStyle.cell + '">' +
                   '<span class="check-cell-label">' + escapeHtml(t.labelForeignCard) + '</span>' +
-                  '<span class="check-cell-value ' + (cardUnconfirmed ? 'is-unconfirmed' : 'is-blue') + '">' + escapeHtml(foreignCard) + '</span>' +
+                  '<span class="check-cell-value ' + payStyle.value + '">' + escapeHtml(foreignCard) + '</span>' +
                 '</div>' +
-                '<div class="check-cell ' + (authUnconfirmed ? 'is-unconfirmed' : '') + '">' +
+                '<div class="check-cell ' + authStyle.cell + '">' +
                   '<span class="check-cell-label">' + escapeHtml(t.labelPhoneAuth) + '</span>' +
-                  '<span class="check-cell-value ' + (authUnconfirmed ? 'is-unconfirmed' : 'is-blue') + '">' + escapeHtml(phoneAuth) + '</span>' +
+                  '<span class="check-cell-value ' + authStyle.value + '">' + escapeHtml(phoneAuth) + '</span>' +
                 '</div>' +
               '</div>' +
+              paymentQuoteHtml +
               '<h2 class="panel-heading">' + escapeHtml(t.detailOverviewHeading) + '</h2>' +
               '<p class="card-summary" style="margin-bottom:0;">' + escapeHtml(summary) + '</p>' +
               '<div class="detail-tip-box">' +
@@ -537,9 +650,8 @@
         '</div>' +
 
         '<section class="related-section">' +
-          '<span class="eyebrow-blue">' + escapeHtml(t.detailRelatedEyebrow) + '</span>' +
-          '<h2 class="display-red display-red-section" style="margin-top:0.55rem;">' + escapeHtml(t.detailRelatedTitle) + '</h2>' +
-          '<div class="related-grid">' + relatedCardsHtml + '</div>' +
+          sameBuildingHtml +
+          otherRelatedHtml +
         '</section>' +
       '</div>';
   }
@@ -574,12 +686,24 @@
     });
   }
 
-  var filterBtns = document.querySelectorAll('.filter-btn');
-  for (var k = 0; k < filterBtns.length; k++) {
-    filterBtns[k].addEventListener('click', function () {
-      var next = this.getAttribute('data-filter');
-      if (state.filter !== next) {
-        state.filter = next;
+  var regionBtns = document.querySelectorAll('.region-btn');
+  for (var r = 0; r < regionBtns.length; r++) {
+    regionBtns[r].addEventListener('click', function () {
+      var nextRegion = this.getAttribute('data-region-filter');
+      if (state.region !== nextRegion) {
+        state.region = nextRegion;
+        state.institution = 'all';
+        renderHome();
+      }
+    });
+  }
+
+  var instBtns = document.querySelectorAll('.inst-btn');
+  for (var k = 0; k < instBtns.length; k++) {
+    instBtns[k].addEventListener('click', function () {
+      var nextInst = this.getAttribute('data-filter');
+      if (state.institution !== nextInst) {
+        state.institution = nextInst;
         renderHome();
       }
     });

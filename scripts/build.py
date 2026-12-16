@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Static site generator for Korea Exhibition Guide.
+"""Static site generator for Korea Exhibition Guide (Edition 02 — Gwangju & Seoul).
 
 Reads data/exhibitions.json and outputs:
 - assets/data.js (browser-ready JSON bundle)
 - assets/og/home.png and assets/og/<slug>.png (1200x630 typographic OG cards)
-- index.html (main listing page with OG/Twitter meta tags)
+- index.html (main listing page with Region + Venue filters & OG/Twitter meta tags)
 - exhibitions/<slug>/index.html (individual SEO & OG-ready detail pages)
 """
 
@@ -32,7 +32,6 @@ FAVICON = (
     "%3Ccircle cx='16' cy='16' r='8' fill='%23DC2F30'/%3E%3C/svg%3E"
 )
 
-# System fonts for clean typographic 1200x630 OG PNG cards (no third-party artwork reused)
 FONT_EN_ITALIC = "/usr/share/fonts/truetype/freefont/FreeSerifBoldItalic.ttf"
 FONT_CJK_BOLD = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
 FONT_SANS_BOLD = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
@@ -58,29 +57,30 @@ def wrap_text(draw: ImageDraw.ImageDraw, text: str, font, max_width: int, max_li
         else:
             lines.append(current)
             current = word
-            if len(lines) == max_lines - 1:
-                break
     if current:
         lines.append(current)
-    # Handle CJK strings without spaces gracefully
-    if len(lines) == 1:
-        bbox = draw.textbbox((0, 0), lines[0], font=font)
-        if bbox[2] - bbox[0] > max_width:
-            chars = list(lines[0])
-            lines = []
-            buf = ""
-            for ch in chars:
-                trial = buf + ch
-                if draw.textbbox((0, 0), trial, font=font)[2] <= max_width or not buf:
-                    buf = trial
-                else:
-                    lines.append(buf)
-                    buf = ch
-                    if len(lines) == max_lines - 1:
-                        break
-            if buf:
+    # Handle CJK strings with few/no spaces that overflow on a single line
+    if any(draw.textbbox((0, 0), ln, font=font)[2] > max_width for ln in lines):
+        chars = list(text)
+        lines = []
+        buf = ""
+        for ch in chars:
+            trial = buf + ch
+            if draw.textbbox((0, 0), trial, font=font)[2] <= max_width or not buf:
+                buf = trial
+            else:
                 lines.append(buf)
-    return lines[:max_lines]
+                buf = ch
+        if buf:
+            lines.append(buf)
+    if len(lines) > max_lines:
+        trimmed = lines[:max_lines]
+        last = trimmed[-1]
+        while len(last) > 4 and draw.textbbox((0, 0), last + "…", font=font)[2] > max_width:
+            last = last[:-1].rstrip()
+        trimmed[-1] = last.rstrip() + "…"
+        return trimmed
+    return lines
 
 
 def generate_og_image(
@@ -97,55 +97,57 @@ def generate_og_image(
     img = Image.new("RGB", (w, h), "#FBFAF6")
     draw = ImageDraw.Draw(img)
 
-    # Outer architectural frame & top cobalt bar
     draw.rectangle([0, 0, w, 10], fill="#1A66FF")
     draw.rectangle([52, 48, w - 52, h - 48], outline="#D8D4CA", width=2)
 
-    # Subtle brand mark
     draw.ellipse([86, 84, 104, 102], fill="#DC2F30")
     font_brand = load_font(FONT_SANS_BOLD, 22)
     draw.text((118, 80), "KOREA EXHIBITION GUIDE", fill="#141414", font=font_brand)
 
-    # Verified date top-right
     font_meta_sm = load_font(FONT_SANS_REG, 20)
     v_bbox = draw.textbbox((0, 0), verified_label, font=font_meta_sm)
     draw.text((w - 86 - (v_bbox[2] - v_bbox[0]), 82), verified_label, fill="#6B675F", font=font_meta_sm)
 
-    # Blue kicker eyebrow
     draw.rectangle([86, 168, 128, 173], fill="#1A66FF")
-    font_kicker = load_font(FONT_SANS_BOLD, 21)
+    font_kicker = load_font(FONT_SANS_BOLD, 20)
     draw.text((142, 158), kicker.upper(), fill="#1A66FF", font=font_kicker)
 
-    # Main Red Title
-    title_font = load_font(FONT_EN_ITALIC if use_italic_serif else FONT_CJK_BOLD, 68 if use_italic_serif else 58)
+    # Auto-fit main red title so the full title fits cleanly in <= 2 lines without truncation
+    title_size = 66 if use_italic_serif else 56
+    title_font = load_font(FONT_EN_ITALIC if use_italic_serif else FONT_CJK_BOLD, title_size)
+    while title_size > 38:
+        lines_test = wrap_text(draw, title, title_font, w - 172, max_lines=6)
+        if len(lines_test) <= 2 and all(draw.textbbox((0, 0), ln, font=title_font)[2] <= w - 172 for ln in lines_test):
+            break
+        title_size -= 3
+        title_font = load_font(FONT_EN_ITALIC if use_italic_serif else FONT_CJK_BOLD, title_size)
     title_lines = wrap_text(draw, title, title_font, w - 172, max_lines=2)
+
     y_cursor = 212
+    line_step = int(title_size * 1.24)
     for line in title_lines:
         draw.text((86, y_cursor), line, fill="#DC2F30", font=title_font)
-        y_cursor += 82 if use_italic_serif else 76
+        y_cursor += line_step
 
-    # Subtitle
-    font_sub = load_font(FONT_SANS_REG if use_italic_serif else FONT_CJK_BOLD, 26)
+    font_sub = load_font(FONT_SANS_REG if use_italic_serif else FONT_CJK_BOLD, 25)
     sub_lines = wrap_text(draw, subtitle, font_sub, w - 172, max_lines=2)
     y_cursor += 12
     for line in sub_lines:
         draw.text((86, y_cursor), line, fill="#424242", font=font_sub)
-        y_cursor += 36
+        y_cursor += 35
 
-    # Bottom hairline & info bar
     draw.line([(86, h - 134), (w - 86, h - 134)], fill="#141414", width=2)
 
-    # Badge pill
-    font_badge = load_font(FONT_SANS_BOLD, 22)
+    font_badge = load_font(FONT_CJK_BOLD, 20)
     b_bbox = draw.textbbox((0, 0), badge_text, font=font_badge)
     bw = (b_bbox[2] - b_bbox[0]) + 34
     bh = 42
     is_free_badge = "free" in badge_text.lower()
     badge_bg = "#1A66FF" if is_free_badge else "#141414"
     draw.rectangle([86, h - 112, 86 + bw, h - 112 + bh], fill=badge_bg)
-    draw.text((103, h - 103), badge_text, fill="#FFFFFF", font=font_badge)
+    by = h - 112 + (bh - (b_bbox[3] - b_bbox[1])) // 2 - b_bbox[1]
+    draw.text((103, by), badge_text, fill="#FFFFFF", font=font_badge)
 
-    # Meta line (dates / venue) auto-fitted within the inner frame
     meta_x = 86 + bw + 24
     meta_max_w = (w - 86) - meta_x
     meta_size = 21
@@ -190,7 +192,7 @@ def render_header(root_prefix: str) -> str:
       <a href="{root_prefix}index.html" class="brand-link">
         <span class="brand-dot" aria-hidden="true"></span>
         <span class="brand-name" data-i18n="siteName">Korea Exhibition Guide</span>
-        <span class="brand-tag" data-i18n="brandTag">Curated for International Visitors</span>
+        <span class="brand-tag" data-i18n="brandTag">Edition 02 · Gwangju &amp; Seoul</span>
       </a>
       <div class="lang-toggle" role="group" aria-label="Language switcher">
         <button type="button" class="lang-btn" id="btnLangKo" data-lang="ko" aria-pressed="false">한국어</button>
@@ -205,7 +207,7 @@ def render_footer(verified_en: str) -> str:
     return f"""  <footer class="site-footer">
     <div class="container footer-inner">
       <div>
-        <strong data-i18n="footerTitle">Korea Exhibition Guide</strong>
+        <strong data-i18n="footerTitle">Korea Exhibition Guide — Edition 02 (Gwangju &amp; Seoul)</strong>
         <p class="footer-note" data-i18n="footerNote">
           Only fact-checked details are published. Any item not yet verified on an official page is explicitly marked “Not confirmed” rather than guessed.
         </p>
@@ -224,14 +226,20 @@ def build_home_html(data: dict) -> str:
     verified_en = site["verifiedLabelEn"]
     exhibitions = data["exhibitions"]
     total = len(exhibitions)
+    cnt_gw = sum(1 for e in exhibitions if e["regionKey"] == "gwangju")
+    cnt_se = sum(1 for e in exhibitions if e["regionKey"] == "seoul")
+
     cnt_acc = sum(1 for e in exhibitions if e["institutionKey"] == "acc")
     cnt_gma_main = sum(1 for e in exhibitions if e["institutionKey"] == "gma-main")
     cnt_gma_hjw = sum(1 for e in exhibitions if e["institutionKey"] == "gma-hjw")
+    cnt_sac = sum(1 for e in exhibitions if e["institutionKey"] == "sac-hangaram")
+    cnt_gmpk = sum(1 for e in exhibitions if e["institutionKey"] == "gmpk")
+    cnt_sema = sum(1 for e in exhibitions if e["institutionKey"] == "sema-seosomun")
 
-    page_title = "Korea Exhibition Guide — Gwangju & Korea Curated Art Exhibitions"
+    page_title = "Korea Exhibition Guide — Edition 02 · Gwangju & Seoul"
     page_desc = (
         f"Fact-checked English & Korean exhibition guide for international visitors in Korea, "
-        f"featuring {total} curated exhibitions across ACC and Gwangju Museum of Art."
+        f"featuring {total} exhibitions across Gwangju ({cnt_gw}) and Seoul ({cnt_se})."
     )
     og_block = render_og_tags(
         title=page_title,
@@ -261,7 +269,7 @@ def build_home_html(data: dict) -> str:
     <section class="hero">
       <div class="container">
         <div class="hero-kicker-row">
-          <span class="eyebrow-blue" data-i18n="heroEyebrow">Korea Exhibition Guide · Edition 01 (Gwangju)</span>
+          <span class="eyebrow-blue" data-i18n="heroEyebrow">Korea Exhibition Guide · Edition 02 (Gwangju &amp; Seoul)</span>
           <span class="verified-pill">
             <span class="verified-dot" aria-hidden="true"></span>
             <span data-i18n="verifiedLabel">{html.escape(verified_en)}</span>
@@ -269,40 +277,72 @@ def build_home_html(data: dict) -> str:
         </div>
         <h1 class="display-red display-red-hero" data-i18n="heroTitle">Korea Exhibition Guide</h1>
         <p class="hero-sub" data-i18n="heroSub">
-          Fact-checked exhibitions across Korea, prioritized by new openings, Korean craft &amp; ink heritage, and major international showcases — with practical checks for international visitors.
+          Fact-checked exhibitions in Gwangju and Seoul — prioritized by new openings, Korean heritage, and major museum showcases — with practical ticketing, card, and phone-verification checks for international visitors.
         </p>
         <div class="hero-rule-bar">
           <div class="priority-legend" data-i18n="priorityLegend">
             Priority: ① Newly Opening · ② Korean Heritage &amp; Special · ③ Featured
           </div>
-          <div data-i18n="heroCountTag">Gwangju Edition · {total} Exhibitions</div>
+          <div data-i18n="heroCountTag">Gwangju &amp; Seoul · {total} Exhibitions (Gwangju {cnt_gw} · Seoul {cnt_se})</div>
         </div>
       </div>
     </section>
 
-    <section class="filter-section" aria-label="Institution filter">
+    <section class="filter-section" aria-label="Region and venue filters">
       <div class="container">
         <div class="filter-bar">
-          <div class="filter-group" role="group">
-            <span class="filter-label" data-i18n="filterLabel">Venue</span>
-            <button type="button" class="filter-btn" id="filterAll" data-filter="all" aria-pressed="true">
-              <span data-i18n="filterAll">All</span>
-              <span class="filter-count">{total}</span>
-            </button>
-            <button type="button" class="filter-btn" id="filterAcc" data-filter="acc" aria-pressed="false">
-              <span data-i18n="filterAcc">ACC (Asian Culture Center)</span>
-              <span class="filter-count">{cnt_acc}</span>
-            </button>
-            <button type="button" class="filter-btn" id="filterGmaMain" data-filter="gma-main" aria-pressed="false">
-              <span data-i18n="filterGmaMain">GMA Main Building</span>
-              <span class="filter-count">{cnt_gma_main}</span>
-            </button>
-            <button type="button" class="filter-btn" id="filterGmaHjw" data-filter="gma-hjw" aria-pressed="false">
-              <span data-i18n="filterGmaHjw">Ha Jung-woong Museum</span>
-              <span class="filter-count">{cnt_gma_hjw}</span>
-            </button>
+          <div class="filter-row">
+            <div class="filter-group" role="group" aria-label="Region filter">
+              <span class="filter-label" data-i18n="regionFilterLabel">Region</span>
+              <button type="button" class="filter-btn region-btn" id="regionAll" data-region-filter="all" aria-pressed="true">
+                <span data-i18n="regionAll">All</span>
+                <span class="filter-count">{total}</span>
+              </button>
+              <button type="button" class="filter-btn region-btn" id="regionGwangju" data-region-filter="gwangju" aria-pressed="false">
+                <span data-i18n="regionGwangju">Gwangju</span>
+                <span class="filter-count">{cnt_gw}</span>
+              </button>
+              <button type="button" class="filter-btn region-btn" id="regionSeoul" data-region-filter="seoul" aria-pressed="false">
+                <span data-i18n="regionSeoul">Seoul</span>
+                <span class="filter-count">{cnt_se}</span>
+              </button>
+            </div>
+            <div class="filter-status" id="filterStatus" aria-live="polite"></div>
           </div>
-          <div class="filter-status" id="filterStatus" aria-live="polite"></div>
+
+          <div class="filter-row">
+            <div class="filter-group" role="group" aria-label="Institution filter">
+              <span class="filter-label" data-i18n="filterLabel">Venue</span>
+              <button type="button" class="filter-btn inst-btn" id="filterAll" data-filter="all" data-region="all" aria-pressed="true">
+                <span data-i18n="filterAll">All</span>
+                <span class="filter-count" id="countVenueAll">{total}</span>
+              </button>
+              <button type="button" class="filter-btn inst-btn" id="filterAcc" data-filter="acc" data-region="gwangju" aria-pressed="false">
+                <span data-i18n="filterAcc">ACC (Asian Culture Center)</span>
+                <span class="filter-count">{cnt_acc}</span>
+              </button>
+              <button type="button" class="filter-btn inst-btn" id="filterGmaMain" data-filter="gma-main" data-region="gwangju" aria-pressed="false">
+                <span data-i18n="filterGmaMain">GMA Main Building</span>
+                <span class="filter-count">{cnt_gma_main}</span>
+              </button>
+              <button type="button" class="filter-btn inst-btn" id="filterGmaHjw" data-filter="gma-hjw" data-region="gwangju" aria-pressed="false">
+                <span data-i18n="filterGmaHjw">Ha Jung-woong Museum</span>
+                <span class="filter-count">{cnt_gma_hjw}</span>
+              </button>
+              <button type="button" class="filter-btn inst-btn" id="filterSacHangaram" data-filter="sac-hangaram" data-region="seoul" aria-pressed="false">
+                <span data-i18n="filterSacHangaram">Seoul Arts Center · Hangaram Art Museum</span>
+                <span class="filter-count">{cnt_sac}</span>
+              </button>
+              <button type="button" class="filter-btn inst-btn" id="filterGmpk" data-filter="gmpk" data-region="seoul" aria-pressed="false">
+                <span data-i18n="filterGmpk">National Palace Museum of Korea</span>
+                <span class="filter-count">{cnt_gmpk}</span>
+              </button>
+              <button type="button" class="filter-btn inst-btn" id="filterSemaSeosomun" data-filter="sema-seosomun" data-region="seoul" aria-pressed="false">
+                <span data-i18n="filterSemaSeosomun">Seoul Museum of Art · Seosomun</span>
+                <span class="filter-count">{cnt_sema}</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -322,7 +362,7 @@ def build_home_html(data: dict) -> str:
               Connected with Seoul Pop Guide public JSON feeds
             </h2>
             <p data-i18n="partnerNote">
-              Authorized to reference seoulpopguide.com (events.json / events_ko.json) for consistent formatting and upcoming Seoul related exhibition links. Official dates, fees, and links are always verified against primary museum sources.
+              Authorized to reference seoulpopguide.com (events.json / events_ko.json) for consistent formatting and Seoul exhibition linking. Official dates, fees, and links are always verified against primary museum sources.
             </p>
           </div>
         </div>
@@ -388,19 +428,23 @@ def main() -> None:
     data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
     site = data["site"]
     verified_en = site["verifiedLabelEn"]
+    exhibitions = data["exhibitions"]
+    total = len(exhibitions)
+    cnt_gw = sum(1 for e in exhibitions if e["regionKey"] == "gwangju")
+    cnt_se = sum(1 for e in exhibitions if e["regionKey"] == "seoul")
 
     # 1. Generate 1200x630 typographic OG PNG share cards
     generate_og_image(
         out_path=OG_DIR / "home.png",
-        kicker="Gwangju Edition · 7 Curated Exhibitions",
+        kicker=f"Edition 02 · Gwangju ({cnt_gw}) & Seoul ({cnt_se})",
         title="Korea Exhibition Guide",
-        subtitle="Fact-checked exhibitions at ACC & Gwangju Museum of Art with practical checks for international visitors.",
-        meta_line="English & Korean Bilingual Guide",
-        badge_text="Edition 01 · Free & Special",
+        subtitle="Fact-checked exhibitions across Gwangju and Seoul with practical card, ticketing, and transit checks for international visitors.",
+        meta_line=f"{total} Curated Exhibitions · EN / KO Bilingual",
+        badge_text="Edition 02 · Free & Special",
         use_italic_serif=True,
         verified_label=verified_en,
     )
-    for item in data["exhibitions"]:
+    for item in exhibitions:
         has_en = bool(item["officialTitleEn"])
         generate_og_image(
             out_path=OG_DIR / f"{item['slug']}.png",
@@ -426,12 +470,12 @@ def main() -> None:
     (ROOT / "index.html").write_text(build_home_html(data), encoding="utf-8")
 
     # 4. Write individual exhibition detail pages
-    for item in data["exhibitions"]:
+    for item in exhibitions:
         out_dir = ROOT / "exhibitions" / item["slug"]
         out_dir.mkdir(parents=True, exist_ok=True)
         (out_dir / "index.html").write_text(build_detail_html(site, item), encoding="utf-8")
 
-    print(f"Built index.html + {len(data['exhibitions'])} detail pages + {len(data['exhibitions']) + 1} OG images.")
+    print(f"Built index.html + {total} detail pages + {total + 1} OG images.")
 
 
 if __name__ == "__main__":
