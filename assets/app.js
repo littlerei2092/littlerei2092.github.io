@@ -42,11 +42,11 @@
   var UI = {
     en: {
       siteName: 'Korea Exhibition Guide',
-      brandTag: 'Edition 02 · Gwangju & Seoul',
+      brandTag: 'Edition 03 · Gwangju & Seoul',
       homeCrumb: 'All Exhibitions',
       regionGwangju: 'Gwangju',
       regionSeoul: 'Seoul',
-      heroEyebrow: 'Korea Exhibition Guide · Edition 02 (Gwangju & Seoul)',
+      heroEyebrow: 'Korea Exhibition Guide · Edition 03 (Gwangju & Seoul)',
       heroTitle: 'Korea Exhibition Guide',
       heroSub: 'Fact-checked exhibitions in Gwangju and Seoul — listed by closing date, soonest first — with practical ticketing, card, and phone-verification checks for international visitors.',
       verifiedLabel: (DATA.site && DATA.site.verifiedLabelEn) || 'Fact-checked 16 Dec 2026',
@@ -60,7 +60,9 @@
       filterGmaMain: 'GMA Main Building',
       filterGmaHjw: 'Ha Jung-woong Museum',
       filterSacHangaram: 'Seoul Arts Center · Hangaram Art Museum',
+      filterSacDesign: 'Seoul Arts Center · Hangaram Design Museum',
       filterGmpk: 'National Palace Museum of Korea',
+      filterMmcaDeok: 'MMCA Deoksugung',
       filterSemaSeosomun: 'Seoul Museum of Art · Seosomun',
       showingCount: function (n) {
         return 'Showing ' + n + (n === 1 ? ' exhibition' : ' exhibitions');
@@ -114,18 +116,18 @@
       partnerEyebrow: 'Seoul Data Integration Ready',
       partnerTitle: 'Connected with Seoul Pop Guide public JSON feeds',
       partnerNote: 'Authorized to reference seoulpopguide.com (events.json / events_ko.json) for consistent formatting and Seoul exhibition linking. Official dates, fees, and links are always verified against primary museum sources.',
-      footerTitle: 'Korea Exhibition Guide — Edition 02 (Gwangju & Seoul)',
+      footerTitle: 'Korea Exhibition Guide — Edition 03 (Gwangju & Seoul)',
       footerNote: 'Only fact-checked details are published. Any item not yet verified on an official page is explicitly marked “Not confirmed” rather than guessed.',
       backToTop: 'Back to top ↑',
       backToList: '← Back to all exhibitions'
     },
     ko: {
       siteName: '한국 전시 가이드',
-      brandTag: 'Edition 02 · 광주·서울',
+      brandTag: 'Edition 03 · 광주·서울',
       homeCrumb: '전체 전시',
       regionGwangju: '광주',
       regionSeoul: '서울',
-      heroEyebrow: '한국 전시 가이드 · Edition 02 (광주·서울)',
+      heroEyebrow: '한국 전시 가이드 · Edition 03 (광주·서울)',
       heroTitle: '한국 전시 가이드',
       heroSub: '광주와 서울의 주요 전시를 마감이 빠른 순으로 정리한 팩트체크 가이드입니다. 외국인 방문객을 위한 해외카드 결제·한국 휴대폰 본인인증·교통편 실전 체크를 함께 제공합니다.',
       verifiedLabel: (DATA.site && DATA.site.verifiedLabelKo) || '2026.12.16 팩트체크 기준',
@@ -139,7 +141,9 @@
       filterGmaMain: '광주시립미술관 본관',
       filterGmaHjw: '하정웅미술관',
       filterSacHangaram: '예술의전당 한가람미술관',
+      filterSacDesign: '예술의전당 한가람디자인미술관',
       filterGmpk: '국립고궁박물관',
+      filterMmcaDeok: '국립현대미술관 덕수궁',
       filterSemaSeosomun: '서울시립미술관 서소문본관',
       showingCount: function (n) {
         return '표시 중인 전시 ' + n + '건';
@@ -193,7 +197,7 @@
       partnerEyebrow: '서울 전시 연계 준비 완료',
       partnerTitle: '서울팝가이드(seoulpopguide.com) 공개 JSON 피드 연계',
       partnerNote: '서울팝가이드 공개 피드(events_ko.json / events.json)를 참고해 표기 형식을 맞추고 서울 연관 전시를 함께 연결할 수 있도록 구성했습니다. 기간·장소·요금·공식 링크는 공식 페이지 확인을 원칙으로 합니다.',
-      footerTitle: '한국 전시 가이드 — Edition 02 (광주·서울)',
+      footerTitle: '한국 전시 가이드 — Edition 03 (광주·서울)',
       footerNote: '팩트체크가 완료된 정보만 수록하며, 공식 페이지에서 확인되지 않은 항목은 추측하지 않고 “확인 안 됨”으로 표기합니다.',
       backToTop: '맨 위로 ↑',
       backToList: '← 전체 전시 목록으로'
@@ -320,8 +324,8 @@
 
     if (pageType === 'home') {
       document.title = state.lang === 'en'
-        ? 'Korea Exhibition Guide — Edition 02 · Gwangju & Seoul'
-        : '한국 전시 가이드 — Edition 02 · 광주·서울';
+        ? 'Korea Exhibition Guide — Edition 03 · Gwangju & Seoul'
+        : '한국 전시 가이드 — Edition 03 · 광주·서울';
     } else {
       var current = findBySlug(currentSlug);
       if (current) {

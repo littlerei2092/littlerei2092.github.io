@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static site generator for Korea Exhibition Guide (Edition 02 — Gwangju & Seoul).
+"""Static site generator for Korea Exhibition Guide (Edition 03 — Gwangju & Seoul).
 
 Reads data/exhibitions.json and outputs:
 - assets/data.js (browser-ready JSON bundle)
@@ -33,10 +33,32 @@ FAVICON = (
     "%3Ccircle cx='16' cy='16' r='8' fill='%23DC2F30'/%3E%3C/svg%3E"
 )
 
-FONT_EN_ITALIC = "/usr/share/fonts/truetype/freefont/FreeSerifBoldItalic.ttf"
-FONT_CJK_BOLD = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
-FONT_SANS_BOLD = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
-FONT_SANS_REG = "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"
+def _first_existing(candidates: list[str], fallback: str) -> str:
+    for path in candidates:
+        if Path(path).exists():
+            return path
+    return fallback
+
+
+FONT_EN_ITALIC = _first_existing(
+    ["/usr/share/fonts/truetype/freefont/FreeSerifBoldItalic.ttf"], "/usr/share/fonts/truetype/freefont/FreeSerifBoldItalic.ttf"
+)
+# Korean/Latin bold face: prefer Noto Sans CJK Bold, then any installed CJK sans so Korean titles never fall back to a bitmap font.
+FONT_CJK_BOLD = _first_existing(
+    [
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
+    ],
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+)
+FONT_SANS_BOLD = _first_existing(
+    ["/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"], "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
+)
+FONT_SANS_REG = _first_existing(
+    ["/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"], "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"
+)
 
 
 DATE_RE = re.compile(r"(\d{4})\.(\d{2})\.(\d{2})")
@@ -233,7 +255,7 @@ def render_header(root_prefix: str) -> str:
       <a href="{root_prefix}index.html" class="brand-link">
         <span class="brand-dot" aria-hidden="true"></span>
         <span class="brand-name" data-i18n="siteName">Korea Exhibition Guide</span>
-        <span class="brand-tag" data-i18n="brandTag">Edition 02 · Gwangju &amp; Seoul</span>
+        <span class="brand-tag" data-i18n="brandTag">Edition 03 · Gwangju &amp; Seoul</span>
       </a>
       <div class="lang-toggle" role="group" aria-label="Language switcher">
         <button type="button" class="lang-btn" id="btnLangKo" data-lang="ko" aria-pressed="false">한국어</button>
@@ -248,7 +270,7 @@ def render_footer(verified_en: str) -> str:
     return f"""  <footer class="site-footer">
     <div class="container footer-inner">
       <div>
-        <strong data-i18n="footerTitle">Korea Exhibition Guide — Edition 02 (Gwangju &amp; Seoul)</strong>
+        <strong data-i18n="footerTitle">Korea Exhibition Guide — Edition 03 (Gwangju &amp; Seoul)</strong>
         <p class="footer-note" data-i18n="footerNote">
           Only fact-checked details are published. Any item not yet verified on an official page is explicitly marked “Not confirmed” rather than guessed.
         </p>
@@ -276,8 +298,10 @@ def build_home_html(data: dict) -> str:
     cnt_sac = sum(1 for e in exhibitions if e["institutionKey"] == "sac-hangaram")
     cnt_gmpk = sum(1 for e in exhibitions if e["institutionKey"] == "gmpk")
     cnt_sema = sum(1 for e in exhibitions if e["institutionKey"] == "sema-seosomun")
+    cnt_sac_design = sum(1 for e in exhibitions if e["institutionKey"] == "sac-design")
+    cnt_mmca = sum(1 for e in exhibitions if e["institutionKey"] == "mmca-deoksugung")
 
-    page_title = "Korea Exhibition Guide — Edition 02 · Gwangju & Seoul"
+    page_title = "Korea Exhibition Guide — Edition 03 · Gwangju & Seoul"
     page_desc = (
         f"Fact-checked English & Korean exhibition guide for international visitors in Korea, "
         f"featuring {total} exhibitions across Gwangju ({cnt_gw}) and Seoul ({cnt_se})."
@@ -310,7 +334,7 @@ def build_home_html(data: dict) -> str:
     <section class="hero">
       <div class="container">
         <div class="hero-kicker-row">
-          <span class="eyebrow-blue" data-i18n="heroEyebrow">Korea Exhibition Guide · Edition 02 (Gwangju &amp; Seoul)</span>
+          <span class="eyebrow-blue" data-i18n="heroEyebrow">Korea Exhibition Guide · Edition 03 (Gwangju &amp; Seoul)</span>
           <span class="verified-pill">
             <span class="verified-dot" aria-hidden="true"></span>
             <span data-i18n="verifiedLabel">{html.escape(verified_en)}</span>
@@ -374,9 +398,17 @@ def build_home_html(data: dict) -> str:
                 <span data-i18n="filterSacHangaram">Seoul Arts Center · Hangaram Art Museum</span>
                 <span class="filter-count">{cnt_sac}</span>
               </button>
+              <button type="button" class="filter-btn inst-btn" id="filterSacDesign" data-filter="sac-design" data-region="seoul" aria-pressed="false">
+                <span data-i18n="filterSacDesign">Seoul Arts Center · Hangaram Design Museum</span>
+                <span class="filter-count">{cnt_sac_design}</span>
+              </button>
               <button type="button" class="filter-btn inst-btn" id="filterGmpk" data-filter="gmpk" data-region="seoul" aria-pressed="false">
                 <span data-i18n="filterGmpk">National Palace Museum of Korea</span>
                 <span class="filter-count">{cnt_gmpk}</span>
+              </button>
+              <button type="button" class="filter-btn inst-btn" id="filterMmcaDeok" data-filter="mmca-deoksugung" data-region="seoul" aria-pressed="false">
+                <span data-i18n="filterMmcaDeok">MMCA Deoksugung</span>
+                <span class="filter-count">{cnt_mmca}</span>
               </button>
               <button type="button" class="filter-btn inst-btn" id="filterSemaSeosomun" data-filter="sema-seosomun" data-region="seoul" aria-pressed="false">
                 <span data-i18n="filterSemaSeosomun">Seoul Museum of Art · Seosomun</span>
@@ -479,11 +511,11 @@ def main() -> None:
     # 1. Generate 1200x630 typographic OG PNG share cards
     generate_og_image(
         out_path=OG_DIR / "home.png",
-        kicker=f"Edition 02 · Gwangju ({cnt_gw}) & Seoul ({cnt_se})",
+        kicker=f"Edition 03 · Gwangju ({cnt_gw}) & Seoul ({cnt_se})",
         title="Korea Exhibition Guide",
         subtitle="Fact-checked exhibitions across Gwangju and Seoul with practical card, ticketing, and transit checks for international visitors.",
         meta_line=f"{total} Curated Exhibitions · EN / KO Bilingual",
-        badge_text="Edition 02 · Free & Special",
+        badge_text="Edition 03 · Free & Special",
         use_italic_serif=True,
         verified_label=verified_en,
     )
